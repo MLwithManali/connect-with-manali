@@ -1,26 +1,197 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FFF9F2;
+  --foreground: #29352B;
+  --cream: #FFF9F2;
+  --forest: #29352B;
+  --sage: #D5DEC1;
+  --peach: #F4C6AA;
+  --olive: #65734D;
+  --white: #FFFFFF;
+  --muted: #6B7568;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-forest: var(--forest);
+  --color-sage: var(--sage);
+  --color-peach: var(--peach);
+  --color-olive: var(--olive);
+  --font-sans: var(--font-inter);
+  --font-heading: var(--font-space);
+  --font-accent: var(--font-playfair);
+  --font-mono: var(--font-jetbrains);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-space), Arial, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+}
+
+img, video {
+  max-width: 100%;
+  display: block;
+}
+
+::selection {
+  background: var(--peach);
+  color: var(--forest);
+}
+
+:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 4px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--olive);
+  border-radius: 20px;
+}
+
+.section-container {
+  width: min(100% - 48px, 1320px);
+  margin-inline: auto;
+}
+
+.accent-text {
+  font-family: var(--font-playfair), Georgia, serif;
+  font-style: italic;
+  color: var(--olive);
+}
+
+@media (max-width: 640px) {
+  .section-container {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+   MANALI 360 — GLOBAL DESIGN REFINEMENTS
+======================================== */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 110px;
+}
+
+body {
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main > section {
+  scroll-margin-top: 10px;
+}
+
+/* Improve text selection */
+
+::selection {
+  background: #F4C6AA;
+  color: #29352B;
+}
+
+/* Accessible keyboard navigation */
+
+:focus-visible {
+  outline: 2px solid #65734D;
+  outline-offset: 5px;
+}
+
+/* Responsive media */
+
+img,
+video {
+  max-width: 100%;
+}
+
+/* Smooth interactive elements */
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+/* Custom scrollbar */
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FFF9F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #65734D;
+  border-radius: 20px;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
