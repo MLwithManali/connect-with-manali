@@ -1,100 +1,287 @@
+
 import { NextResponse } from "next/server";
 
-// Website brand identity
+// ========================================
+// API CONFIGURATION
+// ========================================
+
+export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const SITE_NAME = "connectWithManali()";
-
 const TO_EMAIL = "manaligandhiuae@gmail.com";
 
-let recentRequests: number[] = [];
+const MAX_REQUEST_BYTES = 12000;
 
-// Return a consistent error response
+const RATE_LIMIT_WINDOW = 60_000;
+const VISITOR_RATE_LIMIT = 3;
+const GLOBAL_RATE_LIMIT = 5;
+
+// ========================================
+// TYPES
+// ========================================
+
+type RequestEntry = {
+  ip: string;
+  time: number;
+};
+
+let recentRequests: RequestEntry[] = [];
+
+// ========================================
+// RESPONSE HELPERS
+// ========================================
+
+function jsonResponse(
+  data: Record<string, unknown>,
+  status = 200
+) {
+  return NextResponse.json(data, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      ...(status === 429
+        ? { "Retry-After": "60" }
+        : {}),
+    },
+  });
+}
 
 function fail(error: string, status: number) {
-  return NextResponse.json(
-    { success: false, error },
-    { status }
+  return jsonResponse(
+    {
+      success: false,
+      error,
+    },
+    status
   );
 }
 
-// Contact enquiry API
+// ========================================
+// REQUEST SIZE PROTECTION
+// ========================================
 
-export async function POST(request: Request) {
-
-  const key = process.env.RESEND_API_KEY;
-
-  if (!key) {
-    return fail(
-      "Email service is not configured.",
-      503
-    );
+async function readRequestBody(
+  request: Request
+): Promise<string | null> {
+  if (!request.body) {
+    return "";
   }
 
-  try {
+  const reader = request.body.getReader();
 
-    // Validate request format
+  const decoder = new TextDecoder("utf-8", {
+    fatal: true,
+  });
+
+  let size = 0;
+  let raw = "";
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      size += value.byteLength;
+
+      if (size > MAX_REQUEST_BYTES) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+
+      raw += decoder.decode(value, {
+        stream: true,
+      });
+    }
+
+    raw += decoder.decode();
+
+    return raw;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+// ========================================
+// INPUT VALIDATION HELPERS
+// ========================================
+
+function getString(value: unknown): string {
+  return typeof value === "string"
+    ? value.trim()
+    : "";
+}
+
+function hasControlCharacters(
+  value: string,
+  allowMultiline = false
+): boolean {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
 
     if (
-      !request.headers
-        .get("content-type")
-        ?.includes("application/json")
+      allowMultiline &&
+      (code === 9 || code === 10 || code === 13)
     ) {
+      return false;
+    }
+
+    return code < 32 || code === 127;
+  });
+}
+
+function isValidEmail(email: string): boolean {
+  return (
+    email.length <= 254 &&
+    !hasControlCharacters(email) &&
+    /^[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+$/.test(
+      email
+    )
+  );
+}
+
+// ========================================
+// RATE LIMITING
+// ========================================
+
+function getVisitorIP(request: Request): string {
+  return (
+    request.headers
+      .get("x-vercel-forwarded-for")
+      ?.split(",")[0]
+      ?.trim() || "unknown"
+  );
+}
+
+function allowRequest(ip: string): boolean {
+  const now = Date.now();
+
+  recentRequests = recentRequests.filter(
+    (entry) => now - entry.time < RATE_LIMIT_WINDOW
+  );
+
+  const visitorRequests = recentRequests.filter(
+    (entry) => entry.ip === ip
+  ).length;
+
+  if (
+    visitorRequests >= VISITOR_RATE_LIMIT ||
+    recentRequests.length >= GLOBAL_RATE_LIMIT
+  ) {
+    return false;
+  }
+
+  recentRequests.push({
+    ip,
+    time: now,
+  });
+
+  return true;
+}
+
+// ========================================
+// CONTACT ENQUIRY API
+// ========================================
+
+export async function POST(request: Request) {
+  try {
+    // ========================================
+    // CROSS-SITE BROWSER REQUEST PROTECTION
+    // ========================================
+
+    if (
+      request.headers.get("sec-fetch-site") ===
+      "cross-site"
+    ) {
+      return fail("Request not allowed.", 403);
+    }
+
+    // ========================================
+    // VALIDATE REQUEST FORMAT
+    // ========================================
+
+    const contentType = request.headers
+      .get("content-type")
+      ?.split(";")[0]
+      ?.trim()
+      .toLowerCase();
+
+    if (contentType !== "application/json") {
       return fail("Expected JSON.", 415);
     }
 
-    const raw = await request.text();
+    const contentLength = Number(
+      request.headers.get("content-length") ?? 0
+    );
 
-    if (raw.length > 12000) {
-      return fail(
-        "Request is too large.",
-        413
-      );
+    if (contentLength > MAX_REQUEST_BYTES) {
+      return fail("Request is too large.", 413);
     }
 
-    let body;
+    let raw: string | null;
+
+    try {
+      raw = await readRequestBody(request);
+    } catch {
+      return fail("Invalid request body.", 400);
+    }
+
+    if (raw === null) {
+      return fail("Request is too large.", 413);
+    }
+
+    // ========================================
+    // PARSE JSON SAFELY
+    // ========================================
+
+    let body: unknown;
 
     try {
       body = JSON.parse(raw);
     } catch {
-      return fail(
-        "Invalid request.",
-        400
-      );
+      return fail("Invalid request.", 400);
     }
 
-    // Extract contact information
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
+      return fail("Invalid request.", 400);
+    }
 
-    const name =
-      typeof body?.name === "string"
-        ? body.name.trim()
-        : "";
+    const fields = body as Record<string, unknown>;
 
-    const email =
-      typeof body?.email === "string"
-        ? body.email.trim()
-        : "";
+    // ========================================
+    // EXTRACT CONTACT INFORMATION
+    // ========================================
 
-    const company =
-      typeof body?.company === "string"
-        ? body.company.trim()
-        : "";
+    const name = getString(fields.name);
+    const email = getString(fields.email);
+    const company = getString(fields.company);
+    const message = getString(fields.message);
 
-    const message =
-      typeof body?.message === "string"
-        ? body.message.trim()
-        : "";
-
-    // Validate contact information
+    // ========================================
+    // VALIDATE CONTACT INFORMATION
+    // ========================================
 
     if (
       !name ||
       name.length > 100 ||
+      hasControlCharacters(name) ||
+
       !email ||
-      email.length > 254 ||
-      !/^[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[^\s@<>(),;:]+$/.test(email) ||
+      !isValidEmail(email) ||
+
       company.length > 150 ||
+      hasControlCharacters(company) ||
+
       !message ||
-      message.length > 2000
+      message.length > 2000 ||
+      hasControlCharacters(message, true)
     ) {
       return fail(
         "Please enter valid contact details and a message.",
@@ -102,24 +289,37 @@ export async function POST(request: Request) {
       );
     }
 
-    // Basic rate limiting
+    // ========================================
+    // CHECK EMAIL SERVICE CONFIGURATION
+    // ========================================
 
-    const now = Date.now();
+    const key = process.env.RESEND_API_KEY;
 
-    recentRequests = recentRequests.filter(
-      (time) => now - time < 60000
-    );
+    if (!key) {
+      console.error("Contact email service is not configured.");
 
-    if (recentRequests.length >= 5) {
       return fail(
-        "Please wait a minute and try again.",
+        "Contact service is temporarily unavailable.",
+        503
+      );
+    }
+
+    // ========================================
+    // APPLY RATE LIMITING
+    // ========================================
+
+    const ip = getVisitorIP(request);
+
+    if (!allowRequest(ip)) {
+      return fail(
+        "Too many requests. Please wait a minute and try again.",
         429
       );
     }
 
-    recentRequests.push(now);
-
-    // Send recruiter enquiry through Resend
+    // ========================================
+    // SEND PROFESSIONAL ENQUIRY
+    // ========================================
 
     const response = await fetch(
       "https://api.resend.com/emails",
@@ -132,27 +332,15 @@ export async function POST(request: Request) {
         },
 
         body: JSON.stringify({
-
-          // Email sender
-
           from:
             process.env.RESEND_FROM ||
             `"${SITE_NAME}" <onboarding@resend.dev>`,
 
-          // Your professional email
-
           to: [TO_EMAIL],
-
-          // Reply directly to the recruiter
 
           reply_to: email,
 
-          // New branded email subject
-
-          subject:
-            `New career enquiry | ${SITE_NAME}`,
-
-          // Email content
+          subject: `New career enquiry | ${SITE_NAME}`,
 
           text: [
             SITE_NAME,
@@ -177,7 +365,6 @@ export async function POST(request: Request) {
 
             "Reply to this email to contact the visitor.",
           ].join("\n"),
-
         }),
 
         cache: "no-store",
@@ -186,7 +373,9 @@ export async function POST(request: Request) {
       }
     );
 
-    // Handle email provider errors
+    // ========================================
+    // HANDLE EMAIL PROVIDER ERRORS
+    // ========================================
 
     if (!response.ok) {
       console.error(
@@ -202,7 +391,7 @@ export async function POST(request: Request) {
 
     const data = await response.json();
 
-    // Confirm that Resend accepted the request
+    // Confirm that Resend accepted the request.
 
     if (
       typeof data?.id !== "string" ||
@@ -214,14 +403,15 @@ export async function POST(request: Request) {
       );
     }
 
-    // Successful submission
+    // ========================================
+    // SUCCESSFUL SUBMISSION
+    // ========================================
 
-    return NextResponse.json({
+    return jsonResponse({
       success: true,
     });
 
   } catch (error) {
-
     console.error(
       "Contact error:",
       error instanceof Error
