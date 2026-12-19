@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 
 import {
   Inter,
@@ -25,7 +26,7 @@ const SITE_TITLE =
   "Manali Gandhi (Manali Modi) | AI Engineer & Full Stack Developer";
 
 const SITE_DESCRIPTION =
-  "Explore the professional portfolio of Manali Gandhi, also known as Manali Modi, a Dubai-based AI Engineer and Full Stack Developer with an MSc in Artificial Intelligence from Heriot-Watt University. Discover her experience, technical skills, projects, research and interactive AI assistant.";
+  "Manali Gandhi (Manali Modi), AI Engineer and Full Stack Developer in Dubai, with an MSc in Artificial Intelligence from Heriot-Watt University.";
 
 // ========================================
 // PROFESSIONAL SOCIAL SHARING IMAGE
@@ -35,7 +36,7 @@ const SITE_IMAGE =
   `${SITE_URL}/images/og-image.jpg`;
 
 const SITE_IMAGE_ALT =
-  "Manali Gandhi — Full Stack Developer and AI Engineer based in Dubai, United Arab Emirates.";
+  "Manali Gandhi's professional portfolio — AI Engineer and Full Stack Developer based in Dubai, UAE.";
 
 // ========================================
 // GLOBAL TYPOGRAPHY
@@ -66,13 +67,13 @@ const jetbrains = JetBrains_Mono({
 });
 
 // ========================================
-// SEO AND WEBSITE METADATA
+// WEBSITE METADATA AND SEARCH ENGINE SEO
 // ========================================
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
-  // Google search title and description
+  // Search engine identity
 
   title: SITE_TITLE,
 
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
 
   applicationName: SITE_NAME,
 
-  // Website author
+  // Website ownership and authorship
 
   authors: [
     {
@@ -93,14 +94,15 @@ export const metadata: Metadata = {
 
   publisher: "Manali Gandhi",
 
-  // Official website URL
+  // Canonical website URL
 
   alternates: {
     canonical: "/",
   },
 
   // ========================================
-  // OPEN GRAPH — LINKEDIN, WHATSAPP, FACEBOOK
+  // OPEN GRAPH
+  // LinkedIn, WhatsApp and Facebook
   // ========================================
 
   openGraph: {
@@ -132,7 +134,7 @@ export const metadata: Metadata = {
   },
 
   // ========================================
-  // X / TWITTER SHARING
+  // X / TWITTER SOCIAL SHARING
   // ========================================
 
   twitter: {
@@ -145,13 +147,14 @@ export const metadata: Metadata = {
     images: [
       {
         url: SITE_IMAGE,
+
         alt: SITE_IMAGE_ALT,
       },
     ],
   },
 
   // ========================================
-  // GOOGLE SEARCH ENGINE INDEXING
+  // SEARCH ENGINE CRAWLING AND INDEXING
   // ========================================
 
   robots: {
@@ -180,7 +183,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html lang="en">
@@ -196,9 +199,11 @@ export default function RootLayout({
         {children}
 
         {/* Vercel Web Analytics */}
+
         <Analytics />
 
         {/* Vercel Website Performance Monitoring */}
+
         <SpeedInsights />
       </body>
     </html>
