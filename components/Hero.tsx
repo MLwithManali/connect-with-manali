@@ -8,6 +8,8 @@ import {
   type MouseEvent,
 } from "react";
 
+import { preload } from "react-dom";
+
 import {
   ArrowUpRight,
   ArrowDown,
@@ -25,6 +27,13 @@ type PlaybackResult =
   | "deferred"
   | "failed"
   | "cancelled";
+
+// ========================================
+// OPTIMIZED CHARACTER POSTER
+// ========================================
+
+const CHARACTER_POSTER =
+  "/images/character-original.webp";
 
 // ========================================
 // CHARACTER VIDEO FILES
@@ -79,10 +88,6 @@ function configureAudio(
   clip: Clip,
   muteIntro = false
 ) {
-  // Movement video is always silent.
-  // Introduction is muted only when necessary.
-  // Greeting video retains sound.
-
   const silent =
     clip === "idle" ||
     (clip === "intro" && muteIntro);
@@ -97,6 +102,13 @@ function configureAudio(
 // ========================================
 
 export default function Hero() {
+  // Prioritize the optimized WebP image.
+
+  preload(CHARACTER_POSTER, {
+    as: "image",
+    fetchPriority: "high",
+  });
+
   const containerRef =
     useRef<HTMLDivElement>(null);
 
@@ -108,7 +120,9 @@ export default function Hero() {
     idle: null,
   });
 
-  // Playback references
+  // ========================================
+  // PLAYBACK REFERENCES
+  // ========================================
 
   const activeRef = useRef<Clip>("intro");
   const requestRef = useRef(0);
@@ -118,7 +132,9 @@ export default function Hero() {
   const reducedRef = useRef(false);
   const awaitingIntroRef = useRef(true);
 
-  // Component state
+  // ========================================
+  // COMPONENT STATE
+  // ========================================
 
   const [active, setActive] =
     useState<Clip>("intro");
@@ -231,8 +247,7 @@ export default function Hero() {
         activeRef.current = clip;
         setActive(clip);
 
-        // Preserve the current mute setting
-        // when resuming an introduction.
+        // Preserve the current mute setting.
 
         const silentIntro =
           clip === "intro" &&
@@ -241,8 +256,6 @@ export default function Hero() {
         if (clip === "intro") {
           setIntroMuted(silentIntro);
         }
-
-        // Apply correct audio configuration.
 
         configureAudio(
           video,
@@ -263,8 +276,7 @@ export default function Hero() {
           video.currentTime = 0;
         }
 
-        // Respect browser visibility and
-        // reduced-motion settings.
+        // Respect visibility and reduced motion.
 
         if (
           !canPlay() ||
@@ -275,17 +287,16 @@ export default function Hero() {
           )
         ) {
           video.pause();
-
           setPlaying(false);
 
           return "deferred";
         }
 
-        // Start playback immediately.
+        // Start playback.
 
         await video.play();
 
-        // Ignore old playback requests.
+        // Ignore outdated playback requests.
 
         if (request !== requestRef.current) {
           return "cancelled";
@@ -298,7 +309,6 @@ export default function Hero() {
         setPlaying(!video.paused);
 
         return "played";
-
       } catch (err) {
         if (request !== requestRef.current) {
           return "cancelled";
@@ -314,7 +324,6 @@ export default function Hero() {
         setPlaying(false);
 
         return "failed";
-
       } finally {
         if (request === requestRef.current) {
           startingRef.current = false;
@@ -350,17 +359,13 @@ export default function Hero() {
     async () => {
       markIntroPending(true);
 
-      // FIRST ATTEMPT:
-      // Play introduction with sound.
+      // First attempt: introduction with sound.
 
       let result =
         await playClip("intro");
 
-      // SECOND ATTEMPT:
-      // If Chrome blocks sound, play the SAME
-      // introduction video silently.
-      //
-      // Do not skip directly to movement.
+      // Second attempt: same introduction muted
+      // when browser autoplay blocks sound.
 
       if (result === "failed") {
         if (!canPlay()) return;
@@ -376,16 +381,11 @@ export default function Hero() {
       if (result === "played") {
         markIntroPending(false);
 
-        // Wait until the introduction finishes.
-        // handleEnded will start movement.
-
+        // Movement starts after introduction ends.
       } else if (
         result === "failed" &&
         canPlay()
       ) {
-        // Only skip to movement if both
-        // introduction attempts fail.
-
         markIntroPending(false);
 
         await returnToIdle();
@@ -400,7 +400,7 @@ export default function Hero() {
   );
 
   // ========================================
-  // AUTOMATIC PLAYBACK ON WEBSITE LOAD
+  // AUTOMATIC PLAYBACK AND VISIBILITY
   // ========================================
 
   useEffect(() => {
@@ -422,8 +422,7 @@ export default function Hero() {
     const syncPlayback = () => {
       if (disposed) return;
 
-      // Pause when the character is not visible
-      // or the browser tab is hidden.
+      // Pause when outside the visible area.
 
       if (!canPlay()) {
         Object.values(
@@ -443,7 +442,6 @@ export default function Hero() {
 
         if (reducedRef.current) {
           void returnToIdle();
-
         } else {
           void startIntroduction();
         }
@@ -458,7 +456,7 @@ export default function Hero() {
       const current =
         videos.current[activeRef.current];
 
-      // Resume when the character is visible again.
+      // Resume when visible again.
 
       if (
         current?.paused &&
@@ -473,7 +471,6 @@ export default function Hero() {
           awaitingIntroRef.current
         ) {
           void startIntroduction();
-
         } else {
           void playClip(
             activeRef.current,
@@ -498,7 +495,7 @@ export default function Hero() {
         }
       );
 
-    // Detect reduced-motion preference changes.
+    // Detect reduced-motion preference.
 
     const updateMotionPreference = () => {
       reducedRef.current =
@@ -509,7 +506,6 @@ export default function Hero() {
         activeRef.current === "idle"
       ) {
         videos.current.idle?.pause();
-
       } else {
         syncPlayback();
       }
@@ -537,8 +533,6 @@ export default function Hero() {
       rect.height > 0 &&
       rect.bottom > 0 &&
       rect.top < window.innerHeight;
-
-    // Start the video sequence.
 
     syncPlayback();
 
@@ -589,9 +583,6 @@ export default function Hero() {
     ) {
       return;
     }
-
-    // Display the waving hand after
-    // five seconds of movement.
 
     const timer = window.setTimeout(
       () => {
@@ -649,8 +640,7 @@ export default function Hero() {
       return;
     }
 
-    // Do not interfere with navigation,
-    // buttons, forms or other interactive elements.
+    // Preserve existing navigation and controls.
 
     if (
       event.target instanceof Element &&
@@ -660,9 +650,6 @@ export default function Hero() {
     ) {
       return;
     }
-
-    // When a visitor clicks the hero during
-    // a silent introduction, replay with sound.
 
     replayIntro();
   };
@@ -681,7 +668,6 @@ export default function Hero() {
       )
     ) {
       replayIntro();
-
     } else if (
       videos.current[activeRef.current]?.paused
     ) {
@@ -735,9 +721,6 @@ export default function Hero() {
 
     markIntroPending(false);
 
-    // After introduction or greeting,
-    // automatically start movement.
-
     void returnToIdle();
   };
 
@@ -769,7 +752,6 @@ export default function Hero() {
 
     if (awaitingIntroRef.current) {
       replayIntro();
-
     } else {
       void playClip(
         activeRef.current,
@@ -779,7 +761,9 @@ export default function Hero() {
     }
   };
 
-  // Accessibility labels
+  // ========================================
+  // ACCESSIBILITY LABELS
+  // ========================================
 
   const playLabel = playing
     ? "Pause animation"
@@ -813,23 +797,19 @@ export default function Hero() {
       onClick={handleHomepageClick}
       className="section-container py-8 lg:py-12"
     >
-
       {/* Main hero card */}
 
       <div className="overflow-hidden rounded-[2.25rem] border border-forest/5 bg-sage px-6 pt-10 sm:px-10 lg:rounded-[3rem] lg:px-12 lg:pt-12">
-
         <div className="grid items-center gap-5 lg:grid-cols-[1fr_0.95fr]">
 
           {/* Personal information */}
 
           <div className="relative z-10 min-w-0 lg:pb-12">
-
             <p className="text-lg font-medium text-olive">
               Hello, I&apos;m
             </p>
 
             <h1 className="mt-3 text-[clamp(3.15rem,7vw,6.25rem)] font-bold leading-[0.95] tracking-tight text-forest">
-
               Manali
 
               <br />
@@ -838,7 +818,6 @@ export default function Hero() {
               <span className="text-olive">
                 .
               </span>
-
             </h1>
 
             <p className="accent-text mt-6 text-2xl leading-snug sm:text-3xl">
@@ -859,54 +838,42 @@ export default function Hero() {
             {/* Location */}
 
             <div className="mt-5 flex items-center gap-2 text-sm text-olive">
-
               <MapPin
                 size={17}
                 aria-hidden="true"
               />
 
               Dubai, United Arab Emirates
-
             </div>
 
             {/* Professional action buttons */}
 
             <div className="mt-7 flex flex-wrap gap-3">
-
               <a
                 href="#projects"
-
                 className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-olive"
               >
-
                 Explore My Work
 
                 <ArrowUpRight
                   size={18}
                   aria-hidden="true"
                 />
-
               </a>
 
               <a
                 href="/documents/Manali-Gandhi-Resume.pdf"
-
                 download
-
                 className="inline-flex items-center gap-2 rounded-full border border-forest/25 px-5 py-3.5 text-sm font-medium text-forest transition-colors hover:bg-cream"
               >
-
                 Download CV
 
                 <Download
                   size={18}
                   aria-hidden="true"
                 />
-
               </a>
-
             </div>
-
           </div>
 
           {/* ========================================
@@ -917,14 +884,12 @@ export default function Hero() {
             ref={containerRef}
             className="relative min-w-0"
           >
-
             <div className="relative h-[340px] sm:h-[450px] lg:h-[540px]">
 
               {/* Seamless character background */}
 
               <div
                 className="absolute inset-0 overflow-hidden"
-
                 style={{
                   maskImage:
                     "linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 4.5%, black 96.5%, transparent 100%)",
@@ -938,10 +903,9 @@ export default function Hero() {
                 }}
               >
 
-                {/* All three preloaded videos */}
+                {/* Optimized video loading */}
 
                 {CLIPS.map((clip) => (
-
                   <video
                     key={clip.id}
 
@@ -954,7 +918,7 @@ export default function Hero() {
 
                     poster={
                       clip.id !== "hi"
-                        ? "/images/character-original.jpg"
+                        ? CHARACTER_POSTER
                         : undefined
                     }
 
@@ -972,10 +936,10 @@ export default function Hero() {
 
                     preload={
                       clip.id === "intro"
-                      ? "auto"
-                      : clip.id === "idle"
-                      ? "metadata"
-                      : "none"
+                        ? "auto"
+                        : clip.id === "idle"
+                          ? "metadata"
+                          : "none"
                     }
 
                     aria-hidden="true"
@@ -1039,16 +1003,13 @@ export default function Hero() {
                       )
                     }
                   />
-
                 ))}
-
               </div>
 
-              {/* Invisible character interaction area */}
+              {/* Character interaction area */}
 
               <button
                 type="button"
-
                 onClick={handleCharacterClick}
 
                 aria-label={
@@ -1073,10 +1034,8 @@ export default function Hero() {
               {showWave &&
                 !awaitingIntro &&
                 active === "idle" && (
-
                   <button
                     type="button"
-
                     onClick={handleWaveClick}
 
                     aria-label="Play short greeting"
@@ -1090,15 +1049,11 @@ export default function Hero() {
                       animationIterationCount: 1,
                     }}
                   >
-
                     <span aria-hidden="true">
                       👋
                     </span>
-
                   </button>
-
                 )}
-
             </div>
 
             {/* ========================================
@@ -1106,7 +1061,6 @@ export default function Hero() {
             ======================================== */}
 
             <div className="relative z-20 flex flex-wrap items-center justify-end gap-3 pb-6">
-
               <p
                 aria-live="polite"
                 className="sr-only"
@@ -1115,11 +1069,9 @@ export default function Hero() {
               </p>
 
               {error && (
-
                 <p className="mr-auto text-sm text-forest/75">
                   {error}
                 </p>
-
               )}
 
               <div className="flex flex-wrap items-center gap-2">
@@ -1128,63 +1080,42 @@ export default function Hero() {
 
                 <button
                   type="button"
-
                   onClick={togglePlayback}
-
                   aria-label={playLabel}
-
                   title={playLabel}
-
                   className={CONTROL_CLASS}
                 >
-
                   {playing ? (
-
                     <Pause
                       size={18}
                       aria-hidden="true"
                     />
-
                   ) : (
-
                     <Play
                       size={18}
                       aria-hidden="true"
                     />
-
                   )}
-
                 </button>
 
-                {/* Replay introduction with sound */}
+                {/* Replay introduction */}
 
                 <button
                   type="button"
-
                   onClick={replayIntro}
-
                   aria-label="Replay full introduction"
-
                   title="Replay introduction"
-
                   className={CONTROL_CLASS}
                 >
-
                   <RotateCcw
                     size={18}
                     aria-hidden="true"
                   />
-
                 </button>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
-
       </div>
 
       {/* ========================================
@@ -1192,15 +1123,11 @@ export default function Hero() {
       ======================================== */}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
-
         {STATS.map((stat) => (
-
           <div
             key={stat.label}
-
             className={`${stat.color} rounded-3xl border border-forest/5 px-6 py-5`}
           >
-
             <p className="font-heading text-3xl font-bold">
               {stat.value}
             </p>
@@ -1208,41 +1135,31 @@ export default function Hero() {
             <p className="mt-1.5 text-sm text-forest/75">
               {stat.label}
             </p>
-
           </div>
-
         ))}
 
         {/* Dubai location and live time */}
 
         <div className="rounded-3xl border border-forest/5 bg-white px-6 py-5">
-
           <div className="flex items-center gap-2">
-
             <p className="font-heading text-3xl font-bold">
               Dubai, UAE
             </p>
 
             <span
               aria-hidden="true"
-
               className="h-2.5 w-2.5 shrink-0 rounded-full bg-olive"
             />
-
           </div>
 
           <p className="mt-1.5 text-sm text-forest/75">
-
             Local time
 
             {dubaiTime
               ? ` · ${dubaiTime}`
               : ""}
-
           </p>
-
         </div>
-
       </div>
 
       {/* ========================================
@@ -1251,19 +1168,15 @@ export default function Hero() {
 
       <a
         href="#about"
-
         className="mt-8 flex items-center justify-center gap-2 text-sm font-medium text-olive"
       >
-
         <ArrowDown
           size={18}
           aria-hidden="true"
         />
 
         Scroll to explore
-
       </a>
-
     </section>
   );
 }
