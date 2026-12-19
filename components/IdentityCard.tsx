@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 
+import Image from "next/image";
+
 import {
   motion,
   useReducedMotion,
@@ -21,8 +23,16 @@ import {
   MoveHorizontal,
 } from "lucide-react";
 
+// ========================================
+// PROFESSIONAL LINKS
+// ========================================
+
 const LINKEDIN_URL =
   "https://www.linkedin.com/in/manali-gandhi-44b465384/";
+
+// ========================================
+// PROFESSIONAL INTERESTS
+// ========================================
 
 const interests = [
   {
@@ -43,9 +53,15 @@ const interests = [
   },
 ];
 
-// Custom LinkedIn icon
+// ========================================
+// CUSTOM LINKEDIN ICON
+// ========================================
 
-function LinkedInIcon({ size = 16 }: { size?: number }) {
+function LinkedInIcon({
+  size = 16,
+}: {
+  size?: number;
+}) {
   return (
     <svg
       width={size}
@@ -54,13 +70,21 @@ function LinkedInIcon({ size = 16 }: { size?: number }) {
       fill="currentColor"
       aria-hidden="true"
     >
+
       <path d="M20.45 2H3.55A1.55 1.55 0 0 0 2 3.55v16.9A1.55 1.55 0 0 0 3.55 22h16.9A1.55 1.55 0 0 0 22 20.45V3.55A1.55 1.55 0 0 0 20.45 2ZM8 19H5V9h3ZM6.5 7.75A1.75 1.75 0 1 1 6.5 4.25a1.75 1.75 0 0 1 0 3.5ZM19 19h-3v-5.2c0-1.25-.45-2.1-1.6-2.1-1.25 0-1.9.85-1.9 2.1V19h-3V9h3v1.35A3.4 3.4 0 0 1 15.4 8.8c2.1 0 3.6 1.35 3.6 4.25Z" />
+
     </svg>
   );
 }
 
+// ========================================
+// INTERACTIVE PROFESSIONAL IDENTITY CARD
+// ========================================
+
 export default function IdentityCard() {
-  const [flipped, setFlipped] = useState(false);
+
+  const [flipped, setFlipped] =
+    useState(false);
 
   const [photoFailed, setPhotoFailed] =
     useState(false);
@@ -68,17 +92,27 @@ export default function IdentityCard() {
   const [qrFailed, setQrFailed] =
     useState(false);
 
-  const reduceMotion = useReducedMotion();
+  const reduceMotion =
+    useReducedMotion();
 
-  const wasDragged = useRef(false);
+  const wasDragged =
+    useRef(false);
 
-  const displacement = useMotionValue(0);
+  const displacement =
+    useMotionValue(0);
 
-  const spring = useSpring(displacement, {
-    stiffness: 120,
-    damping: 10,
-    mass: 0.9,
-  });
+  // ========================================
+  // SPRING ANIMATION
+  // ========================================
+
+  const spring = useSpring(
+    displacement,
+    {
+      stiffness: 120,
+      damping: 10,
+      mass: 0.9,
+    }
+  );
 
   const rotation = useTransform(
     spring,
@@ -86,11 +120,18 @@ export default function IdentityCard() {
     [-12, 0, 12]
   );
 
+  // ========================================
+  // CARD FLIP CONTROL
+  // ========================================
+
   function flipCard() {
-    setFlipped((previous) => !previous);
+    setFlipped(
+      (previous) => !previous
+    );
   }
 
   return (
+
     <div
       className="
         relative flex w-full min-w-0
@@ -101,7 +142,9 @@ export default function IdentityCard() {
       "
     >
 
-      {/* Background decorations */}
+      {/* ========================================
+          BACKGROUND DECORATIONS
+      ======================================== */}
 
       <div
         aria-hidden="true"
@@ -123,17 +166,22 @@ export default function IdentityCard() {
         "
       />
 
-      {/* Interactive hanging card */}
+      {/* ========================================
+          INTERACTIVE HANGING CARD
+      ======================================== */}
 
       <motion.div
+
         onPointerDown={() => {
           wasDragged.current = false;
         }}
+
         onPanStart={() => {
           if (!reduceMotion) {
             wasDragged.current = true;
           }
         }}
+
         onPan={(_, info) => {
           if (reduceMotion) return;
 
@@ -144,17 +192,25 @@ export default function IdentityCard() {
 
           displacement.set(movement);
         }}
+
         onPanEnd={() => {
           displacement.set(0);
         }}
+
         onPointerCancel={() => {
           displacement.set(0);
         }}
+
         style={{
-          rotate: reduceMotion ? 0 : rotation,
+          rotate: reduceMotion
+            ? 0
+            : rotation,
+
           transformOrigin: "top center",
+
           touchAction: "pan-y",
         }}
+
         className="
           relative z-10 flex w-full
           max-w-[270px] select-none
@@ -162,7 +218,9 @@ export default function IdentityCard() {
         "
       >
 
-        {/* Lanyard */}
+        {/* ========================================
+            LANYARD
+        ======================================== */}
 
         <svg
           width="230"
@@ -210,24 +268,33 @@ export default function IdentityCard() {
 
         </svg>
 
-        {/* Interactive flip card */}
+        {/* ========================================
+            INTERACTIVE FLIP CARD
+        ======================================== */}
 
         <button
           type="button"
+
           onClick={(event) => {
+
             if (
               event.detail !== 0 &&
               wasDragged.current
             ) {
               wasDragged.current = false;
+
               return;
             }
 
             flipCard();
           }}
+
           aria-label="Flip professional identity card"
+
           aria-pressed={flipped}
+
           aria-describedby="identity-card-instructions"
+
           className="
             relative block h-[490px]
             w-full max-w-[270px]
@@ -237,6 +304,7 @@ export default function IdentityCard() {
             focus-visible:ring-[#65734D]
             focus-visible:ring-offset-4
           "
+
           style={{
             perspective: "1200px",
             WebkitTapHighlightColor: "transparent",
@@ -244,24 +312,34 @@ export default function IdentityCard() {
         >
 
           <motion.span
+
             initial={false}
+
             animate={{
               rotateY: flipped ? 180 : 0,
             }}
+
             transition={{
               duration: reduceMotion ? 0 : 0.65,
+
               ease: [0.4, 0, 0.2, 1],
             }}
+
             className="relative block h-full w-full"
+
             style={{
               transformStyle: "preserve-3d",
             }}
           >
 
-            {/* FRONT SIDE */}
+            {/* ========================================
+                FRONT SIDE
+            ======================================== */}
 
             <span
+
               aria-hidden={flipped}
+
               className="
                 absolute inset-0 flex flex-col
                 overflow-hidden rounded-[24px]
@@ -269,13 +347,14 @@ export default function IdentityCard() {
                 bg-white
                 shadow-[0_20px_45px_rgba(41,53,43,0.18)]
               "
+
               style={{
                 backfaceVisibility: "hidden",
                 WebkitBackfaceVisibility: "hidden",
               }}
             >
 
-              {/* Card header */}
+              {/* CARD HEADER */}
 
               <span
                 className="
@@ -287,7 +366,9 @@ export default function IdentityCard() {
               >
 
                 <span
+
                   aria-hidden="true"
+
                   className="
                     pointer-events-none absolute
                     right-0 top-0 h-20 w-20
@@ -295,11 +376,11 @@ export default function IdentityCard() {
                   "
                 />
 
-                {/* Card slot */}
+                {/* CARD SLOT */}
 
                 <span className="mb-4 h-2 w-10 rounded-full bg-[#65734D]/60" />
 
-                {/* New brand identity */}
+                {/* WEBSITE BRAND IDENTITY */}
 
                 <span
                   className="
@@ -324,7 +405,9 @@ export default function IdentityCard() {
 
                 </span>
 
-                {/* Professional photograph */}
+                {/* ========================================
+                    OPTIMIZED PROFESSIONAL PHOTOGRAPH
+                ======================================== */}
 
                 <span
                   className="
@@ -341,27 +424,43 @@ export default function IdentityCard() {
                   {photoFailed ? (
 
                     <UserRound
+
                       size={60}
+
                       strokeWidth={1.2}
+
                       className="text-[#65734D]"
+
                     />
 
                   ) : (
 
-                    <img
+                    <Image
+
                       src="/images/manali-profile.jpg"
+
                       alt="Professional portrait of Manali Gandhi"
+
                       width={132}
+
                       height={176}
+
                       loading="lazy"
+
                       decoding="async"
-                      onError={() => setPhotoFailed(true)}
+
+                      onError={() => {
+                        setPhotoFailed(true);
+                      }}
+
                       className="
                         pointer-events-none block
                         h-full w-full scale-[1.06]
                         object-cover object-center
                       "
+
                       draggable={false}
+
                     />
 
                   )}
@@ -370,7 +469,9 @@ export default function IdentityCard() {
 
               </span>
 
-              {/* Professional information */}
+              {/* ========================================
+                  PROFESSIONAL INFORMATION
+              ======================================== */}
 
               <span
                 className="
@@ -404,11 +505,11 @@ export default function IdentityCard() {
 
                 </span>
 
-                {/* Divider */}
+                {/* DIVIDER */}
 
                 <span className="my-3 h-px w-full shrink-0 bg-[#D5DEC1]" />
 
-                {/* Professional location */}
+                {/* PROFESSIONAL LOCATION */}
 
                 <span className="flex items-center justify-center gap-1.5 text-xs text-[#29352B]/75">
 
@@ -421,7 +522,7 @@ export default function IdentityCard() {
 
                 </span>
 
-                {/* Brand tagline */}
+                {/* BRAND TAGLINE */}
 
                 <span
                   className="
@@ -441,10 +542,14 @@ export default function IdentityCard() {
 
             </span>
 
-            {/* BACK SIDE */}
+            {/* ========================================
+                BACK SIDE
+            ======================================== */}
 
             <span
+
               aria-hidden={!flipped}
+
               className="
                 absolute inset-0 flex
                 flex-col items-center
@@ -454,14 +559,17 @@ export default function IdentityCard() {
                 px-5 py-5 text-center
                 shadow-[0_20px_45px_rgba(41,53,43,0.18)]
               "
+
               style={{
                 backfaceVisibility: "hidden",
+
                 WebkitBackfaceVisibility: "hidden",
+
                 transform: "rotateY(180deg)",
               }}
             >
 
-              {/* Card slot */}
+              {/* CARD SLOT */}
 
               <span className="mb-3 h-2 w-10 shrink-0 rounded-full bg-[#D5DEC1]/70" />
 
@@ -471,7 +579,7 @@ export default function IdentityCard() {
                 className="shrink-0 text-[#F4C6AA]"
               />
 
-              {/* Back card heading */}
+              {/* BACK CARD HEADING */}
 
               <span className="mt-3 font-heading text-2xl font-bold text-[#F4C6AA]">
                 Beyond the code.
@@ -483,14 +591,18 @@ export default function IdentityCard() {
 
               <span className="my-4 h-px w-full shrink-0 bg-white/15" />
 
-              {/* Professional interests */}
+              {/* ========================================
+                  PROFESSIONAL INTERESTS
+              ======================================== */}
 
               <span className="flex w-full flex-col gap-3 text-left text-xs text-white/90">
 
                 {interests.map((item) => {
+
                   const Icon = item.icon;
 
                   return (
+
                     <span
                       key={item.label}
                       className="flex items-center gap-3"
@@ -505,12 +617,15 @@ export default function IdentityCard() {
                       {item.label}
 
                     </span>
+
                   );
                 })}
 
               </span>
 
-              {/* LinkedIn QR code */}
+              {/* ========================================
+                  LINKEDIN QR CODE
+              ======================================== */}
 
               <span className="mt-auto flex shrink-0 flex-col items-center pt-3">
 
@@ -518,19 +633,35 @@ export default function IdentityCard() {
 
                   <span className="flex h-[120px] w-[120px] shrink-0 items-center justify-center rounded-lg bg-white p-2">
 
-                    <img
+                    <Image
+
                       src="/images/QR.png"
+
                       alt="QR code for Manali Gandhi's LinkedIn profile"
+
                       width={104}
+
                       height={104}
-                      onError={() => setQrFailed(true)}
+
+                      unoptimized
+
+                      loading="lazy"
+
+                      onError={() => {
+                        setQrFailed(true);
+                      }}
+
                       className="block h-full w-full object-contain"
+
                       draggable={false}
+
                     />
 
                   </span>
 
                 )}
+
+                {/* LINKEDIN QR INSTRUCTIONS */}
 
                 <span className="mt-3 flex items-center justify-center gap-1.5 text-[11px] font-medium text-[#F4C6AA]">
 
@@ -542,7 +673,7 @@ export default function IdentityCard() {
 
                 </span>
 
-                {/* Brand signature */}
+                {/* BRAND SIGNATURE */}
 
                 <span className="mt-2 whitespace-nowrap font-mono text-[10px] tracking-tight text-[#D5DEC1]">
 
@@ -560,18 +691,23 @@ export default function IdentityCard() {
 
       </motion.div>
 
-      {/* Interaction controls */}
+      {/* ========================================
+          INTERACTION CONTROLS
+      ======================================== */}
 
       <div
         id="identity-card-instructions"
         className="relative z-10 mt-6 flex flex-col items-center gap-3"
       >
 
-        {/* Flip button */}
+        {/* FLIP BUTTON */}
 
         <button
+
           type="button"
+
           onClick={flipCard}
+
           className="
             inline-flex items-center gap-2
             rounded-full
@@ -587,13 +723,17 @@ export default function IdentityCard() {
         >
 
           <motion.span
+
             initial={false}
+
             animate={{
               rotate: flipped ? 180 : 0,
             }}
+
             transition={{
               duration: reduceMotion ? 0 : 0.4,
             }}
+
             className="inline-flex"
           >
 
@@ -604,18 +744,26 @@ export default function IdentityCard() {
 
           </motion.span>
 
-          {flipped ? "Show front" : "Flip card"}
+          {flipped
+            ? "Show front"
+            : "Flip card"}
 
         </button>
 
-        {/* Direct LinkedIn button */}
+        {/* ========================================
+            DIRECT LINKEDIN BUTTON
+        ======================================== */}
 
         {flipped && (
 
           <a
+
             href={LINKEDIN_URL}
+
             target="_blank"
+
             rel="noopener noreferrer"
+
             className="
               inline-flex items-center gap-2
               rounded-full bg-[#29352B]
@@ -636,7 +784,9 @@ export default function IdentityCard() {
 
         )}
 
-        {/* Swing instructions */}
+        {/* ========================================
+            SWING INSTRUCTIONS
+        ======================================== */}
 
         {!reduceMotion && (
 
@@ -653,7 +803,9 @@ export default function IdentityCard() {
 
         )}
 
-        {/* Accessibility announcement */}
+        {/* ========================================
+            ACCESSIBILITY ANNOUNCEMENT
+        ======================================== */}
 
         <span
           aria-live="polite"

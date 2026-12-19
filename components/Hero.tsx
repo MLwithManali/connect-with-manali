@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -107,8 +106,6 @@ function configureAudio(
 // ========================================
 
 export default function Hero() {
-  // Prioritize optimized WebP image
-
   preload(CHARACTER_POSTER, {
     as: "image",
     fetchPriority: "high",
@@ -268,11 +265,9 @@ export default function Hero() {
           silentIntro
         );
 
-        // Only the movement video loops
+        // Only the idle movement video loops
 
         video.loop = clip === "idle";
-
-        // Restart video from the beginning
 
         if (
           (restart || video.ended) &&
@@ -298,11 +293,9 @@ export default function Hero() {
           return "deferred";
         }
 
-        // Start playback
-
         await video.play();
 
-        // Ignore outdated requests
+        // Ignore outdated playback requests
 
         if (request !== requestRef.current) {
           return "cancelled";
@@ -364,11 +357,11 @@ export default function Hero() {
     async () => {
       markIntroPending(true);
 
-      // First attempt: introduction with sound
+      // First attempt with sound
 
       let result = await playClip("intro");
 
-      // Second attempt: muted introduction
+      // Fallback to muted autoplay
 
       if (result === "failed") {
         if (!canPlay()) return;
@@ -408,6 +401,13 @@ export default function Hero() {
     const container = containerRef.current;
 
     if (!container) return;
+
+    // Capture mounted video elements for safe
+    // cleanup without reading a changing ref.
+
+    const mountedVideos = Object.values(
+      videos.current
+    );
 
     let disposed = false;
     let initialized = false;
@@ -531,6 +531,8 @@ export default function Hero() {
 
     syncPlayback();
 
+    // Safe effect cleanup
+
     return () => {
       disposed = true;
 
@@ -550,9 +552,7 @@ export default function Hero() {
         updateMotionPreference
       );
 
-      Object.values(
-        videos.current
-      ).forEach((video) => {
+      mountedVideos.forEach((video) => {
         video?.pause();
       });
     };
@@ -792,16 +792,19 @@ export default function Hero() {
       {/* MAIN HERO CARD */}
 
       <div className="overflow-hidden rounded-[2.25rem] border border-forest/5 bg-sage px-6 pt-10 sm:px-10 lg:rounded-[3rem] lg:px-12 lg:pt-12">
+
         <div className="grid items-center gap-5 lg:grid-cols-[1fr_0.95fr]">
 
           {/* PERSONAL INFORMATION */}
 
           <div className="relative z-10 min-w-0 lg:pb-12">
+
             <p className="text-lg font-medium text-olive">
               Hello, I&apos;m
             </p>
 
             <h1 className="mt-3 text-[clamp(3.15rem,7vw,6.25rem)] font-bold leading-[0.95] tracking-tight text-forest">
+
               Manali
 
               <br />
@@ -811,6 +814,7 @@ export default function Hero() {
               <span className="text-olive">
                 .
               </span>
+
             </h1>
 
             <p className="accent-text mt-6 text-2xl leading-snug sm:text-3xl">
@@ -831,27 +835,32 @@ export default function Hero() {
             {/* LOCATION */}
 
             <div className="mt-5 flex items-center gap-2 text-sm text-olive">
+
               <MapPin
                 size={17}
                 aria-hidden="true"
               />
 
               Dubai, United Arab Emirates
+
             </div>
 
             {/* PROFESSIONAL ACTIONS */}
 
             <div className="mt-7 flex flex-wrap gap-3">
+
               <a
                 href="#projects"
                 className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-olive"
               >
+
                 Explore My Work
 
                 <ArrowUpRight
                   size={18}
                   aria-hidden="true"
                 />
+
               </a>
 
               <a
@@ -859,14 +868,18 @@ export default function Hero() {
                 download
                 className="inline-flex items-center gap-2 rounded-full border border-forest/25 px-5 py-3.5 text-sm font-medium text-forest transition-colors hover:bg-cream"
               >
+
                 Download CV
 
                 <Download
                   size={18}
                   aria-hidden="true"
                 />
+
               </a>
+
             </div>
+
           </div>
 
           {/* ========================================
@@ -877,6 +890,7 @@ export default function Hero() {
             ref={containerRef}
             className="relative min-w-0"
           >
+
             <div className="relative h-85 sm:h-112.5 lg:h-135">
 
               {/* SEAMLESS CHARACTER BACKGROUND */}
@@ -895,6 +909,7 @@ export default function Hero() {
                   WebkitMaskComposite: "source-in",
                 }}
               >
+
                 {/* OPTIMIZED VIDEO LOADING */}
 
                 {CLIPS.map((clip) => (
@@ -965,8 +980,7 @@ export default function Hero() {
                       );
 
                       if (
-                        activeRef.current ===
-                        clip.id
+                        activeRef.current === clip.id
                       ) {
                         setPlaying(false);
 
@@ -993,6 +1007,7 @@ export default function Hero() {
                     }
                   />
                 ))}
+
               </div>
 
               {/* CHARACTER INTERACTION AREA */}
@@ -1021,6 +1036,7 @@ export default function Hero() {
               {showWave &&
                 !awaitingIntro &&
                 active === "idle" && (
+
                   <button
                     type="button"
                     onClick={handleWaveClick}
@@ -1036,16 +1052,20 @@ export default function Hero() {
                       animationIterationCount: 1,
                     }}
                   >
+
                     <span aria-hidden="true">
                       👋
                     </span>
+
                   </button>
                 )}
+
             </div>
 
             {/* COMPACT PLAYBACK CONTROLS */}
 
             <div className="relative z-20 flex flex-wrap items-center justify-end gap-3 pb-6">
+
               <p
                 aria-live="polite"
                 className="sr-only"
@@ -1070,17 +1090,23 @@ export default function Hero() {
                   title={playLabel}
                   className={CONTROL_CLASS}
                 >
+
                   {playing ? (
+
                     <Pause
                       size={18}
                       aria-hidden="true"
                     />
+
                   ) : (
+
                     <Play
                       size={18}
                       aria-hidden="true"
                     />
+
                   )}
+
                 </button>
 
                 {/* REPLAY INTRODUCTION */}
@@ -1092,15 +1118,22 @@ export default function Hero() {
                   title="Replay introduction"
                   className={CONTROL_CLASS}
                 >
+
                   <RotateCcw
                     size={18}
                     aria-hidden="true"
                   />
+
                 </button>
+
               </div>
+
             </div>
+
           </div>
+
         </div>
+
       </div>
 
       {/* ========================================
@@ -1108,11 +1141,14 @@ export default function Hero() {
       ======================================== */}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
+
         {STATS.map((stat) => (
+
           <div
             key={stat.label}
             className={`${stat.color} rounded-3xl border border-forest/5 px-6 py-5`}
           >
+
             <p className="font-heading text-3xl font-bold">
               {stat.value}
             </p>
@@ -1120,13 +1156,17 @@ export default function Hero() {
             <p className="mt-1.5 text-sm text-forest/75">
               {stat.label}
             </p>
+
           </div>
+
         ))}
 
         {/* DUBAI LOCATION AND LIVE TIME */}
 
         <div className="rounded-3xl border border-forest/5 bg-white px-6 py-5">
+
           <div className="flex items-center gap-2">
+
             <p className="font-heading text-3xl font-bold">
               Dubai, UAE
             </p>
@@ -1135,16 +1175,21 @@ export default function Hero() {
               aria-hidden="true"
               className="h-2.5 w-2.5 shrink-0 rounded-full bg-olive"
             />
+
           </div>
 
           <p className="mt-1.5 text-sm text-forest/75">
+
             Local time
 
             {dubaiTime
               ? ` · ${dubaiTime}`
               : ""}
+
           </p>
+
         </div>
+
       </div>
 
       {/* SCROLL INDICATOR */}
@@ -1153,13 +1198,16 @@ export default function Hero() {
         href="#about"
         className="mt-8 flex items-center justify-center gap-2 text-sm font-medium text-olive"
       >
+
         <ArrowDown
           size={18}
           aria-hidden="true"
         />
 
         Scroll to explore
+
       </a>
+
     </section>
   );
 }
