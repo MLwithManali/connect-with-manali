@@ -17,6 +17,10 @@ import {
 
 import IdentityCard from "@/components/IdentityCard";
 
+// ========================================
+// PROFESSIONAL HIGHLIGHTS
+// ========================================
+
 const highlights = [
   {
     icon: Code2,
@@ -60,6 +64,10 @@ const highlights = [
   },
 ];
 
+// ========================================
+// ABOUT COMPONENT
+// ========================================
+
 export default function About() {
   const reduceMotion = useReducedMotion();
 
@@ -68,7 +76,6 @@ export default function About() {
       id="about"
       className="section-container scroll-mt-0 pt-0 pb-16 md:pb-20 lg:pb-24"
     >
-
       {/* Section heading */}
 
       <motion.div
@@ -86,36 +93,27 @@ export default function About() {
           duration: reduceMotion ? 0 : 0.6,
         }}
       >
-
         <div className="flex items-center gap-3">
-
-          <span className="h-px w-10 shrink-0 bg-olive" />
+          <span
+            aria-hidden="true"
+            className="h-px w-10 shrink-0 bg-olive"
+          />
 
           <p className="text-xs font-medium uppercase tracking-[0.25em] text-olive">
-
             01 — Get to know me
-
           </p>
-
         </div>
 
         <h2 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl md:text-7xl">
-
           More than
           <br />
-
           just code
-
           <span className="text-olive">.</span>
-
         </h2>
 
         <p className="accent-text mt-4 text-xl sm:text-2xl md:text-3xl">
-
           Where creativity meets intelligence.
-
         </p>
-
       </motion.div>
 
       {/* Introduction and identity card */}
@@ -138,9 +136,8 @@ export default function About() {
           transition={{
             duration: reduceMotion ? 0 : 0.7,
           }}
-          className="relative flex min-w-0 flex-col justify-center overflow-hidden rounded-[2rem] border border-forest/10 bg-white p-6 sm:p-8 md:p-10 lg:p-12"
+          className="relative flex min-w-0 flex-col justify-center overflow-hidden rounded-4xl border border-forest/10 bg-white p-6 sm:p-8 md:p-10 lg:p-12"
         >
-
           {/* Decorative background */}
 
           <div
@@ -154,7 +151,6 @@ export default function About() {
           />
 
           <div className="relative">
-
             <motion.div
               whileHover={
                 reduceMotion
@@ -163,80 +159,65 @@ export default function About() {
               }
               className="mb-6 inline-flex rounded-2xl bg-sage p-4 text-forest"
             >
-
               <Sparkles
                 size={28}
                 aria-hidden="true"
               />
-
             </motion.div>
 
             <h3 className="font-heading text-3xl font-bold text-forest md:text-4xl">
-
               Hello again! 👋
-
             </h3>
 
+            {/* Professional identity and biography */}
+
             <div className="mt-6 space-y-5 text-base leading-relaxed text-forest/80">
-
               <p>
-
                 I&apos;m{" "}
-
                 <strong className="font-semibold text-forest">
-
-                  Manali Gandhi,
-
-                </strong>{" "}
-
-                a Full Stack Developer and AI Engineer
+                  Manali Gandhi
+                </strong>
+                , also known as{" "}
+                <strong className="font-semibold text-forest">
+                  Manali Modi
+                </strong>
+                , a Full Stack Developer and AI Engineer
                 based in Dubai, United Arab Emirates.
-
               </p>
 
               <p>
-
                 With five years of industry experience
                 in software development and a background
                 in higher education, I bring together
                 technical expertise, creativity and a
                 passion for solving real-world problems.
-
               </p>
 
               <p>
-
                 My MSc in Artificial Intelligence from
                 Heriot-Watt University has strengthened
                 my expertise in machine learning,
                 deep learning, natural language processing
                 and intelligent systems.
-
               </p>
 
               <p>
-
                 I believe technology should not only
                 be powerful, but also meaningful,
                 accessible and human-centred.
-
               </p>
-
             </div>
 
             {/* Location and call to action */}
 
             <div className="mt-7 border-t border-forest/10 pt-6">
-
               <div className="flex items-center gap-2 text-sm font-medium text-olive">
-
                 <MapPin
                   size={18}
                   aria-hidden="true"
                 />
 
                 Based in Dubai, UAE
-
               </div>
 
               <motion.a
@@ -253,7 +234,6 @@ export default function About() {
                 }
                 className="group mt-5 inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-olive focus-visible:ring-2 focus-visible:ring-olive focus-visible:ring-offset-4"
               >
-
                 Discover my work
 
                 <ArrowUpRight
@@ -261,13 +241,9 @@ export default function About() {
                   aria-hidden="true"
                   className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
                 />
-
               </motion.a>
-
             </div>
-
           </div>
-
         </motion.div>
 
         {/* Interactive professional identity card */}
@@ -287,33 +263,22 @@ export default function About() {
             duration: reduceMotion ? 0 : 0.7,
             delay: reduceMotion ? 0 : 0.1,
           }}
-          className="flex min-w-0 flex-col overflow-hidden rounded-[2rem] border border-forest/5 bg-sage/40"
+          className="flex min-w-0 flex-col overflow-hidden rounded-4xl border border-forest/5 bg-sage/40"
         >
-
           <div className="flex flex-wrap items-center justify-between gap-2 px-5 pb-4 pt-6 sm:px-6">
-
             <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-olive">
-
               My professional identity
-
             </span>
 
             <span className="rounded-full border border-olive/20 px-3 py-1 text-[9px] font-medium uppercase tracking-wider text-olive">
-
               Interactive
-
             </span>
-
           </div>
 
           <div className="flex min-w-0 flex-1 items-center justify-center">
-
             <IdentityCard />
-
           </div>
-
         </motion.div>
-
       </div>
 
       {/* Professional highlights heading */}
@@ -334,71 +299,54 @@ export default function About() {
         }}
         className="mb-5 mt-10 flex flex-wrap items-center justify-between gap-3"
       >
-
         <h3 className="font-heading text-xl font-bold text-forest md:text-2xl">
-
           What defines me
-
           <span className="text-olive">.</span>
-
         </h3>
 
         <span className="text-[10px] font-medium uppercase tracking-[0.2em] text-olive">
-
           Four dimensions of my journey
-
         </span>
-
       </motion.div>
 
-      {/* Clickable professional highlight cards */}
+      {/* Professional highlight cards */}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
         {highlights.map((item, index) => {
           const Icon = item.icon;
 
           return (
-
             <motion.a
               key={item.title}
               href={item.href}
-
               initial={
                 reduceMotion
                   ? false
                   : { opacity: 0, y: 25 }
               }
-
               whileInView={{
                 opacity: 1,
                 y: 0,
               }}
-
               whileHover={
                 reduceMotion
                   ? undefined
                   : { y: -6 }
               }
-
               whileTap={
                 reduceMotion
                   ? undefined
                   : { scale: 0.98 }
               }
-
               viewport={{ once: true }}
-
               transition={{
                 duration: reduceMotion ? 0 : 0.45,
                 delay: reduceMotion
                   ? 0
                   : index * 0.07,
               }}
-
-              className={`${item.color} group relative flex min-h-[250px] min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-[1.75rem] border border-forest/5 p-6 transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-olive focus-visible:ring-offset-4`}
+              className={`${item.color} group relative flex min-h-62.5 min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-[1.75rem] border border-forest/5 p-6 transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-olive focus-visible:ring-offset-4`}
             >
-
               {/* Decorative circle */}
 
               <div
@@ -407,9 +355,7 @@ export default function About() {
               />
 
               <div className="relative">
-
                 <div className="flex items-start justify-between gap-3">
-
                   <motion.div
                     whileHover={
                       reduceMotion
@@ -417,48 +363,35 @@ export default function About() {
                         : { rotate: -8, scale: 1.1 }
                     }
                   >
-
                     <Icon
                       size={34}
                       strokeWidth={1.5}
                       aria-hidden="true"
                     />
-
                   </motion.div>
 
                   <span
                     aria-hidden="true"
                     className="font-mono text-[10px] tracking-widest opacity-60"
                   >
-
                     {item.number}
-
                   </span>
-
                 </div>
 
-                <h3 className="mt-7 font-heading text-xl font-bold leading-tight">
-
+                <h4 className="mt-7 font-heading text-xl font-bold leading-tight">
                   {item.title}
-
-                </h3>
+                </h4>
 
                 <p className="mt-3 text-sm leading-relaxed opacity-85">
-
                   {item.description}
-
                 </p>
-
               </div>
 
-              {/* Functional navigation label */}
+              {/* Navigation label */}
 
               <div className="relative mt-6 flex items-center justify-between gap-2 border-t border-current/10 pt-4">
-
                 <span className="text-xs font-medium opacity-80">
-
                   {item.action}
-
                 </span>
 
                 <ArrowUpRight
@@ -466,14 +399,10 @@ export default function About() {
                   aria-hidden="true"
                   className="shrink-0 transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 motion-reduce:transform-none"
                 />
-
               </div>
-
             </motion.a>
-
           );
         })}
-
       </div>
 
       {/* Personal philosophy */}
@@ -492,51 +421,42 @@ export default function About() {
         transition={{
           duration: reduceMotion ? 0 : 0.6,
         }}
-        className="relative mt-6 overflow-hidden rounded-[2rem] bg-sage/50 px-6 py-12 text-center md:px-16 md:py-14"
+        className="relative mt-6 overflow-hidden rounded-4xl bg-sage/50 px-6 py-12 text-center md:px-16 md:py-14"
       >
-
         <span
           aria-hidden="true"
           className="pointer-events-none absolute left-5 top-0 select-none font-serif text-[160px] leading-none text-olive/10 md:left-12"
         >
-
           “
-
         </span>
 
         <div className="relative">
-
           <p className="text-xs font-medium uppercase tracking-[0.25em] text-olive">
-
             My philosophy
-
           </p>
 
           <blockquote className="accent-text mx-auto mt-5 max-w-4xl text-2xl leading-relaxed sm:text-3xl md:text-4xl">
-
             “Technology is at its best when intelligence,
             creativity and human purpose come together.”
-
           </blockquote>
 
           <div className="mt-7 flex items-center justify-center gap-3">
-
-            <span className="h-px w-8 bg-olive/40" />
+            <span
+              aria-hidden="true"
+              className="h-px w-8 bg-olive/40"
+            />
 
             <p className="font-heading text-sm font-bold text-forest">
-
               Manali Gandhi
-
             </p>
 
-            <span className="h-px w-8 bg-olive/40" />
-
+            <span
+              aria-hidden="true"
+              className="h-px w-8 bg-olive/40"
+            />
           </div>
-
         </div>
-
       </motion.div>
-
     </section>
   );
 }
