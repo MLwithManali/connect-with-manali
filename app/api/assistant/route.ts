@@ -11,7 +11,6 @@ import {
 // API CONFIGURATION
 // ========================================
 
-export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const MODEL = "openai/gpt-oss-20b";

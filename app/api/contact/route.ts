@@ -5,7 +5,6 @@ import { NextResponse } from "next/server";
 // API CONFIGURATION
 // ========================================
 
-export const runtime = "nodejs";
 export const maxDuration = 30;
 
 const SITE_NAME = "connectWithManali()";

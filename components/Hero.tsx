@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -19,6 +20,10 @@ import {
   Play,
   Pause,
 } from "lucide-react";
+
+// ========================================
+// TYPES
+// ========================================
 
 type Clip = "intro" | "hi" | "idle";
 
@@ -102,7 +107,7 @@ function configureAudio(
 // ========================================
 
 export default function Hero() {
-  // Prioritize the optimized WebP image.
+  // Prioritize optimized WebP image
 
   preload(CHARACTER_POSTER, {
     as: "image",
@@ -234,7 +239,7 @@ export default function Hero() {
       setShowWave(false);
 
       try {
-        // Stop all other videos.
+        // Pause other videos
 
         for (const [id, other] of Object.entries(
           videos.current
@@ -247,7 +252,7 @@ export default function Hero() {
         activeRef.current = clip;
         setActive(clip);
 
-        // Preserve the current mute setting.
+        // Preserve the current mute setting
 
         const silentIntro =
           clip === "intro" &&
@@ -263,11 +268,11 @@ export default function Hero() {
           silentIntro
         );
 
-        // Only the movement video loops.
+        // Only the movement video loops
 
         video.loop = clip === "idle";
 
-        // Restart video from the beginning.
+        // Restart video from the beginning
 
         if (
           (restart || video.ended) &&
@@ -276,7 +281,7 @@ export default function Hero() {
           video.currentTime = 0;
         }
 
-        // Respect visibility and reduced motion.
+        // Respect visibility and reduced motion
 
         if (
           !canPlay() ||
@@ -287,16 +292,17 @@ export default function Hero() {
           )
         ) {
           video.pause();
+
           setPlaying(false);
 
           return "deferred";
         }
 
-        // Start playback.
+        // Start playback
 
         await video.play();
 
-        // Ignore outdated playback requests.
+        // Ignore outdated requests
 
         if (request !== requestRef.current) {
           return "cancelled";
@@ -339,8 +345,7 @@ export default function Hero() {
 
   const returnToIdle = useCallback(
     async () => {
-      const result =
-        await playClip("idle");
+      const result = await playClip("idle");
 
       if (result === "failed") {
         setError(
@@ -359,13 +364,11 @@ export default function Hero() {
     async () => {
       markIntroPending(true);
 
-      // First attempt: introduction with sound.
+      // First attempt: introduction with sound
 
-      let result =
-        await playClip("intro");
+      let result = await playClip("intro");
 
-      // Second attempt: same introduction muted
-      // when browser autoplay blocks sound.
+      // Second attempt: muted introduction
 
       if (result === "failed") {
         if (!canPlay()) return;
@@ -380,8 +383,6 @@ export default function Hero() {
 
       if (result === "played") {
         markIntroPending(false);
-
-        // Movement starts after introduction ends.
       } else if (
         result === "failed" &&
         canPlay()
@@ -404,8 +405,7 @@ export default function Hero() {
   // ========================================
 
   useEffect(() => {
-    const container =
-      containerRef.current;
+    const container = containerRef.current;
 
     if (!container) return;
 
@@ -422,7 +422,7 @@ export default function Hero() {
     const syncPlayback = () => {
       if (disposed) return;
 
-      // Pause when outside the visible area.
+      // Pause when outside visible area
 
       if (!canPlay()) {
         Object.values(
@@ -434,8 +434,7 @@ export default function Hero() {
         return;
       }
 
-      // Always start with the introduction
-      // unless reduced motion is requested.
+      // Start with the introduction
 
       if (!initialized) {
         initialized = true;
@@ -449,14 +448,12 @@ export default function Hero() {
         return;
       }
 
-      if (startingRef.current) {
-        return;
-      }
+      if (startingRef.current) return;
 
       const current =
         videos.current[activeRef.current];
 
-      // Resume when visible again.
+      // Resume when visible again
 
       if (
         current?.paused &&
@@ -480,8 +477,6 @@ export default function Hero() {
       }
     };
 
-    // Detect character visibility.
-
     const observer =
       new IntersectionObserver(
         ([entry]) => {
@@ -495,7 +490,7 @@ export default function Hero() {
         }
       );
 
-    // Detect reduced-motion preference.
+    // Reduced-motion preference
 
     const updateMotionPreference = () => {
       reducedRef.current =
@@ -523,7 +518,7 @@ export default function Hero() {
       updateMotionPreference
     );
 
-    // Check initial visibility immediately.
+    // Check initial visibility immediately
 
     const rect =
       container.getBoundingClientRect();
@@ -535,8 +530,6 @@ export default function Hero() {
       rect.top < window.innerHeight;
 
     syncPlayback();
-
-    // Cleanup.
 
     return () => {
       disposed = true;
@@ -608,7 +601,7 @@ export default function Hero() {
   ]);
 
   // ========================================
-  // REPLAY INTRODUCTION WITH SOUND
+  // REPLAY INTRODUCTION
   // ========================================
 
   const replayIntro = () => {
@@ -640,7 +633,7 @@ export default function Hero() {
       return;
     }
 
-    // Preserve existing navigation and controls.
+    // Preserve navigation and controls
 
     if (
       event.target instanceof Element &&
@@ -694,8 +687,7 @@ export default function Hero() {
 
     pausedRef.current = false;
 
-    const result =
-      await playClip("hi");
+    const result = await playClip("hi");
 
     if (result === "failed") {
       await returnToIdle();
@@ -797,12 +789,12 @@ export default function Hero() {
       onClick={handleHomepageClick}
       className="section-container py-8 lg:py-12"
     >
-      {/* Main hero card */}
+      {/* MAIN HERO CARD */}
 
       <div className="overflow-hidden rounded-[2.25rem] border border-forest/5 bg-sage px-6 pt-10 sm:px-10 lg:rounded-[3rem] lg:px-12 lg:pt-12">
         <div className="grid items-center gap-5 lg:grid-cols-[1fr_0.95fr]">
 
-          {/* Personal information */}
+          {/* PERSONAL INFORMATION */}
 
           <div className="relative z-10 min-w-0 lg:pb-12">
             <p className="text-lg font-medium text-olive">
@@ -815,6 +807,7 @@ export default function Hero() {
               <br />
 
               Gandhi
+
               <span className="text-olive">
                 .
               </span>
@@ -835,7 +828,7 @@ export default function Hero() {
               digital solutions.
             </p>
 
-            {/* Location */}
+            {/* LOCATION */}
 
             <div className="mt-5 flex items-center gap-2 text-sm text-olive">
               <MapPin
@@ -846,7 +839,7 @@ export default function Hero() {
               Dubai, United Arab Emirates
             </div>
 
-            {/* Professional action buttons */}
+            {/* PROFESSIONAL ACTIONS */}
 
             <div className="mt-7 flex flex-wrap gap-3">
               <a
@@ -884,9 +877,9 @@ export default function Hero() {
             ref={containerRef}
             className="relative min-w-0"
           >
-            <div className="relative h-[340px] sm:h-[450px] lg:h-[540px]">
+            <div className="relative h-85 sm:h-112.5 lg:h-135">
 
-              {/* Seamless character background */}
+              {/* SEAMLESS CHARACTER BACKGROUND */}
 
               <div
                 className="absolute inset-0 overflow-hidden"
@@ -902,8 +895,7 @@ export default function Hero() {
                   WebkitMaskComposite: "source-in",
                 }}
               >
-
-                {/* Optimized video loading */}
+                {/* OPTIMIZED VIDEO LOADING */}
 
                 {CLIPS.map((clip) => (
                   <video
@@ -946,8 +938,7 @@ export default function Hero() {
 
                     onPlaying={() => {
                       if (
-                        activeRef.current ===
-                        clip.id
+                        activeRef.current === clip.id
                       ) {
                         setPlaying(true);
                       }
@@ -955,10 +946,8 @@ export default function Hero() {
 
                     onPause={() => {
                       if (
-                        activeRef.current ===
-                          clip.id &&
-                        videos.current[clip.id]
-                          ?.paused
+                        activeRef.current === clip.id &&
+                        videos.current[clip.id]?.paused
                       ) {
                         setPlaying(false);
                       }
@@ -994,7 +983,7 @@ export default function Hero() {
 
                     className={
                       "pointer-events-none absolute inset-0 h-full w-full " +
-                      "object-cover object-center transition-opacity duration-[250ms] " +
+                      "object-cover object-center transition-opacity duration-250 " +
                       "ease-in-out motion-reduce:transition-none " +
                       (
                         active === clip.id
@@ -1006,7 +995,7 @@ export default function Hero() {
                 ))}
               </div>
 
-              {/* Character interaction area */}
+              {/* CHARACTER INTERACTION AREA */}
 
               <button
                 type="button"
@@ -1027,9 +1016,7 @@ export default function Hero() {
                 className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-2 focus-visible:outline-olive"
               />
 
-              {/* ========================================
-                  WAVING HAND POP-UP
-              ======================================== */}
+              {/* WAVING HAND POP-UP */}
 
               {showWave &&
                 !awaitingIntro &&
@@ -1056,9 +1043,7 @@ export default function Hero() {
                 )}
             </div>
 
-            {/* ========================================
-                COMPACT PLAYBACK CONTROLS
-            ======================================== */}
+            {/* COMPACT PLAYBACK CONTROLS */}
 
             <div className="relative z-20 flex flex-wrap items-center justify-end gap-3 pb-6">
               <p
@@ -1076,7 +1061,7 @@ export default function Hero() {
 
               <div className="flex flex-wrap items-center gap-2">
 
-                {/* Play and pause button */}
+                {/* PLAY AND PAUSE BUTTON */}
 
                 <button
                   type="button"
@@ -1098,7 +1083,7 @@ export default function Hero() {
                   )}
                 </button>
 
-                {/* Replay introduction */}
+                {/* REPLAY INTRODUCTION */}
 
                 <button
                   type="button"
@@ -1138,7 +1123,7 @@ export default function Hero() {
           </div>
         ))}
 
-        {/* Dubai location and live time */}
+        {/* DUBAI LOCATION AND LIVE TIME */}
 
         <div className="rounded-3xl border border-forest/5 bg-white px-6 py-5">
           <div className="flex items-center gap-2">
@@ -1162,9 +1147,7 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ========================================
-          SCROLL INDICATOR
-      ======================================== */}
+      {/* SCROLL INDICATOR */}
 
       <a
         href="#about"

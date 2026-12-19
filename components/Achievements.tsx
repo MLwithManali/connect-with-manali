@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -58,7 +59,6 @@ function AnimatedCounter({
   });
 
   const reduceMotion = useReducedMotion();
-
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -95,14 +95,10 @@ function AnimatedCounter({
 
   return (
     <span ref={ref}>
-      {/* Visual counter animation */}
-
       <span aria-hidden="true">
         {reduceMotion ? value : count}
         {suffix}
       </span>
-
-      {/* Stable value for screen readers */}
 
       <span className="sr-only">
         {value}
@@ -123,9 +119,7 @@ export default function Achievements() {
 
   const [progress, setProgress] = useState(0);
 
-  // ========================================
-  // HORIZONTAL SCROLLING
-  // ========================================
+  // Horizontal scrolling
 
   const scrollCards = (
     direction: "left" | "right"
@@ -149,9 +143,7 @@ export default function Achievements() {
     });
   };
 
-  // ========================================
-  // SCROLL PROGRESS
-  // ========================================
+  // Scroll progress
 
   const updateProgress = () => {
     const container = scrollRef.current;
@@ -178,9 +170,7 @@ export default function Achievements() {
       aria-labelledby="achievements-heading"
       className="overflow-hidden scroll-mt-0 pt-0 pb-20 lg:pb-28"
     >
-      {/* ========================================
-          SECTION HEADING
-      ======================================== */}
+      {/* SECTION HEADING */}
 
       <div className="section-container">
         <motion.div
@@ -231,9 +221,7 @@ export default function Achievements() {
               continuous professional growth.
             </p>
 
-            {/* ========================================
-                NAVIGATION BUTTONS
-            ======================================== */}
+            {/* NAVIGATION BUTTONS */}
 
             <div className="flex shrink-0 gap-3">
               <button
@@ -266,9 +254,7 @@ export default function Achievements() {
         </motion.div>
       </div>
 
-      {/* ========================================
-          HORIZONTAL ACHIEVEMENT CARDS
-      ======================================== */}
+      {/* HORIZONTAL ACHIEVEMENT CARDS */}
 
       <div className="section-container mt-12">
         <div
@@ -278,7 +264,7 @@ export default function Achievements() {
           tabIndex={0}
           role="region"
           aria-label="Scrollable professional achievements"
-          className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-6 scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           {ACHIEVEMENTS.map(
             (achievement, index) => {
@@ -313,10 +299,10 @@ export default function Achievements() {
                       : (index % 4) * 0.06,
                   }}
                   className={`
-                    flex min-h-[310px]
-                    w-[85%] max-w-[350px] shrink-0
+                    flex min-h-77.5
+                    w-[85%] max-w-87.5 shrink-0
                     snap-start flex-col
-                    rounded-[2rem] border
+                    rounded-4xl border
                     border-forest/10 p-7
                     sm:w-[320px] md:p-9
                     ${achievement.color}
@@ -408,9 +394,7 @@ export default function Achievements() {
           )}
         </div>
 
-        {/* ========================================
-            ACCESSIBLE SCROLL PROGRESS
-        ======================================== */}
+        {/* ACCESSIBLE SCROLL PROGRESS */}
 
         <div className="mt-3 flex items-center gap-5">
           <div
@@ -435,9 +419,7 @@ export default function Achievements() {
           </span>
         </div>
 
-        {/* ========================================
-            CLOSING MESSAGE
-        ======================================== */}
+        {/* CLOSING MESSAGE */}
 
         <motion.div
           initial={
@@ -453,7 +435,7 @@ export default function Achievements() {
           transition={{
             duration: reduceMotion ? 0 : 0.4,
           }}
-          className="mt-12 flex flex-col items-center gap-5 rounded-[2rem] border border-forest/10 bg-white p-8 text-center md:p-12"
+          className="mt-12 flex flex-col items-center gap-5 rounded-4xl border border-forest/10 bg-white p-8 text-center md:p-12"
         >
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sage">
             <Sparkles
