@@ -11,14 +11,19 @@ import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
 // ========================================
-// WEBSITE URL
+// OFFICIAL WEBSITE IDENTITY
 // ========================================
 
 const SITE_URL =
-  "https://connect-with-manali.vercel.app";
+  "https://connect-with-manali.vercel.app/";
+
+const SITE_NAME = "connectWithManali()";
+
+const PROFILE_IMAGE =
+  `${SITE_URL}images/manali-profile.jpg`;
 
 // ========================================
-// GOOGLE PROFILE STRUCTURED DATA
+// PROFESSIONAL PROFILE STRUCTURED DATA
 // ========================================
 
 const profileSchema = {
@@ -26,19 +31,24 @@ const profileSchema = {
 
   "@type": "ProfilePage",
 
-  "@id": `${SITE_URL}/#profile`,
+  "@id": `${SITE_URL}#profile`,
 
   url: SITE_URL,
 
-  name: "Manali Gandhi | Professional Portfolio",
+  name:
+    "Manali Gandhi (Manali Modi) | AI Engineer & Full Stack Developer",
 
   description:
-    "Professional portfolio of Manali Gandhi, also known as Manali Modi, a Dubai-based AI Engineer and Full Stack Developer.",
+    "Explore the official professional portfolio of Manali Gandhi, also known as Manali Modi, a Dubai-based AI Engineer and Full Stack Developer with an MSc in Artificial Intelligence from Heriot-Watt University.",
+
+  // ========================================
+  // PERSONAL BRAND IDENTITY
+  // ========================================
 
   mainEntity: {
     "@type": "Person",
 
-    "@id": `${SITE_URL}/#person`,
+    "@id": `${SITE_URL}#person`,
 
     name: "Manali Gandhi",
 
@@ -46,11 +56,17 @@ const profileSchema = {
 
     url: SITE_URL,
 
+    image: PROFILE_IMAGE,
+
     description:
-      "Manali Gandhi is an AI Engineer and Full Stack Developer based in Dubai, United Arab Emirates, with five years of industry software development experience and an MSc in Artificial Intelligence.",
+      "Manali Gandhi, also known as Manali Modi, is an AI Engineer and Full Stack Developer based in Dubai, United Arab Emirates. She has five years of industry software development experience and holds an MSc in Artificial Intelligence from Heriot-Watt University.",
 
     jobTitle:
       "AI Engineer and Full Stack Developer",
+
+    // ========================================
+    // PROFESSIONAL LOCATION
+    // ========================================
 
     address: {
       "@type": "PostalAddress",
@@ -60,25 +76,31 @@ const profileSchema = {
       addressCountry: "AE",
     },
 
+    // ========================================
+    // ACADEMIC QUALIFICATIONS
+    // ========================================
+
     alumniOf: [
       {
         "@type": "CollegeOrUniversity",
 
         name: "Heriot-Watt University",
       },
-
       {
         "@type": "CollegeOrUniversity",
 
         name: "Sarvajanik University",
       },
-
       {
         "@type": "CollegeOrUniversity",
 
         name: "Gujarat Technological University",
       },
     ],
+
+    // ========================================
+    // TECHNICAL EXPERTISE
+    // ========================================
 
     knowsAbout: [
       "Artificial Intelligence",
@@ -100,11 +122,33 @@ const profileSchema = {
       "Software Engineering",
     ],
 
+    // ========================================
+    // VERIFIED PERSONAL PROFILE LINKS
+    // ========================================
+
     sameAs: [
       "https://www.linkedin.com/in/manali-gandhi-44b465384/",
 
       "https://github.com/MLwithManali",
     ],
+  },
+
+  // ========================================
+  // OFFICIAL WEBSITE ASSOCIATION
+  // ========================================
+
+  isPartOf: {
+    "@type": "WebSite",
+
+    "@id": `${SITE_URL}#website`,
+
+    name: SITE_NAME,
+
+    url: SITE_URL,
+
+    publisher: {
+      "@id": `${SITE_URL}#person`,
+    },
   },
 };
 
@@ -116,7 +160,7 @@ export default function Home() {
   return (
     <>
 
-      {/* Google SEO structured data */}
+      {/* GOOGLE PERSONAL BRAND STRUCTURED DATA */}
 
       <script
         type="application/ld+json"
@@ -127,11 +171,11 @@ export default function Home() {
         }}
       />
 
-      {/* Navigation */}
+      {/* WEBSITE NAVIGATION */}
 
       <Navbar />
 
-      {/* Portfolio sections */}
+      {/* MAIN PORTFOLIO SECTIONS */}
 
       <main>
 
@@ -155,7 +199,7 @@ export default function Home() {
 
       </main>
 
-      {/* Footer */}
+      {/* WEBSITE FOOTER */}
 
       <Footer />
 
