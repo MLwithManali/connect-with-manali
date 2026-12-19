@@ -20,6 +20,14 @@ import {
 
 type Clip = "intro" | "hi" | "idle";
 
+type PlaybackResult =
+  | "played"
+  | "deferred"
+  | "failed"
+  | "cancelled";
+
+// Character video files
+
 const CLIPS = [
   {
     id: "intro",
@@ -38,6 +46,8 @@ const CLIPS = [
   },
 ] as const;
 
+// Professional statistics
+
 const STATS = [
   {
     value: "5+",
@@ -51,69 +61,103 @@ const STATS = [
   },
 ];
 
-const WAVE_DELAY = 5000;
+// Compact video controls
 
 const CONTROL_CLASS =
   "flex h-11 w-11 shrink-0 items-center justify-center rounded-full " +
   "border border-forest/10 bg-cream/95 text-forest shadow-sm " +
-  "transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-50";
+  "transition-colors hover:bg-white";
 
-// Enable sound for all three videos.
+// Audio configuration
 
-function enableAudio(video: HTMLVideoElement) {
-  video.defaultMuted = false;
-  video.muted = false;
+function configureAudio(
+  video: HTMLVideoElement,
+  clip: Clip
+) {
+  // Only the movement video is silent.
+  // Introduction and greeting always retain sound.
+
+  video.defaultMuted = clip === "idle";
+  video.muted = clip === "idle";
   video.volume = 1;
 }
 
 export default function Hero() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef =
+    useRef<HTMLDivElement>(null);
 
-  const videos = useRef<Record<Clip, HTMLVideoElement | null>>({
+  const videos = useRef<
+    Record<Clip, HTMLVideoElement | null>
+  >({
     intro: null,
     hi: null,
     idle: null,
   });
 
-  const activeRef = useRef<Clip>("intro");
+  // Playback references
 
-  const busyRef = useRef(false);
+  const activeRef = useRef<Clip>("intro");
   const requestRef = useRef(0);
+  const startingRef = useRef(false);
   const visibleRef = useRef(false);
   const pausedRef = useRef(false);
-  const awaitingStartRef = useRef(true);
   const reducedRef = useRef(false);
+  const awaitingIntroRef = useRef(true);
 
-  const [active, setActive] = useState<Clip>("intro");
-  const [playing, setPlaying] = useState(false);
-  const [awaitingStart, setAwaitingStart] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [showWave, setShowWave] = useState(false);
-  const [dubaiTime, setDubaiTime] = useState("");
+  // Component state
 
-  // Dubai local time.
+  const [active, setActive] =
+    useState<Clip>("intro");
+
+  const [playing, setPlaying] =
+    useState(false);
+
+  const [awaitingIntro, setAwaitingIntro] =
+    useState(true);
+
+  const [showWave, setShowWave] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [dubaiTime, setDubaiTime] =
+    useState("");
+
+  // ========================================
+  // DUBAI LOCAL TIME
+  // ========================================
 
   useEffect(() => {
-    const formatter = new Intl.DateTimeFormat("en-US", {
-      timeZone: "Asia/Dubai",
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
+    const formatter =
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Dubai",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      });
 
     const update = () => {
-      setDubaiTime(formatter.format(new Date()));
+      setDubaiTime(
+        formatter.format(new Date())
+      );
     };
 
     update();
 
-    const timer = window.setInterval(update, 1000);
+    const timer = window.setInterval(
+      update,
+      1000
+    );
 
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+    };
   }, []);
 
-  // Check whether the character is available for playback.
+  // ========================================
+  // PLAYBACK CONDITIONS
+  // ========================================
 
   const canPlay = useCallback(
     () =>
@@ -123,65 +167,95 @@ export default function Hero() {
     []
   );
 
-  const waitForIntroduction = useCallback(() => {
-    awaitingStartRef.current = true;
-    setAwaitingStart(true);
-    setPlaying(false);
-  }, []);
+  const markIntroPending = useCallback(
+    (pending: boolean) => {
+      awaitingIntroRef.current = pending;
+      setAwaitingIntro(pending);
+    },
+    []
+  );
 
-  // Play a selected video with sound.
+  // ========================================
+  // MAIN VIDEO PLAYER
+  // ========================================
 
   const playClip = useCallback(
-    async (next: Clip): Promise<boolean> => {
-      const video = videos.current[next];
+    async (
+      clip: Clip,
+      restart = true,
+      manual = false
+    ): Promise<PlaybackResult> => {
+      const video = videos.current[clip];
 
-      if (!video || busyRef.current) {
-        return false;
+      if (!video) {
+        return "failed";
       }
 
       const request = ++requestRef.current;
 
-      busyRef.current = true;
+      startingRef.current = true;
 
-      setBusy(true);
+      setPlaying(false);
       setError("");
       setShowWave(false);
 
       try {
-        video.loop = next === "idle";
+        // Stop all other videos.
 
-        enableAudio(video);
-
-        if (video.readyState > 0) {
-          video.currentTime = 0;
-        }
-
-        // Prevent overlapping videos and audio.
-
-        for (const [id, other] of Object.entries(videos.current)) {
-          if (id !== next) {
+        for (const [id, other] of Object.entries(
+          videos.current
+        )) {
+          if (id !== clip) {
             other?.pause();
           }
         }
 
+        activeRef.current = clip;
+        setActive(clip);
+
+        // Configure correct audio.
+
+        configureAudio(video, clip);
+
+        // Only movement video loops.
+
+        video.loop = clip === "idle";
+
+        // Restart from the beginning when required.
+
         if (
-          canPlay() &&
-          (next !== "idle" || !reducedRef.current)
+          (restart || video.ended) &&
+          video.readyState > 0
         ) {
-          await video.play();
-        } else if (next === "idle") {
-          video.pause();
-        } else {
-          return false;
+          video.currentTime = 0;
         }
+
+        // Respect visibility and reduced-motion settings.
+
+        if (
+          !canPlay() ||
+          (
+            clip === "idle" &&
+            reducedRef.current &&
+            !manual
+          )
+        ) {
+          video.pause();
+
+          setPlaying(false);
+
+          return "deferred";
+        }
+
+        // Attempt playback immediately.
+
+        await video.play();
+
+        // Ignore outdated playback requests.
 
         if (request !== requestRef.current) {
-          return false;
+          return "cancelled";
         }
-
-        activeRef.current = next;
-
-        setActive(next);
 
         if (!canPlay()) {
           video.pause();
@@ -189,48 +263,90 @@ export default function Hero() {
 
         setPlaying(!video.paused);
 
-        if (next === "intro") {
-          awaitingStartRef.current = false;
-          setAwaitingStart(false);
-        }
+        return "played";
 
-        return true;
       } catch (err) {
-        if (request === requestRef.current) {
-          console.warn(
-            `[Hero] Could not play ${next}:`,
-            err instanceof Error
-              ? `${err.name}: ${err.message}`
-              : err
-          );
-
-          setPlaying(false);
+        if (request !== requestRef.current) {
+          return "cancelled";
         }
 
-        return false;
+        console.warn(
+          `[Hero] Could not play ${clip}:`,
+          err instanceof Error
+            ? `${err.name}: ${err.message}`
+            : err
+        );
+
+        setPlaying(false);
+
+        return "failed";
+
       } finally {
         if (request === requestRef.current) {
-          busyRef.current = false;
-          setBusy(false);
+          startingRef.current = false;
         }
       }
     },
     [canPlay]
   );
 
-  // Return to the idle movement video.
+  // ========================================
+  // AUTOMATIC MOVEMENT VIDEO
+  // ========================================
 
-  const returnToIdle = useCallback(async () => {
-    const success = await playClip("idle");
+  const returnToIdle = useCallback(
+    async () => {
+      const result =
+        await playClip("idle");
 
-    if (!success && !busyRef.current) {
-      setError(
-        "Animation unavailable. Please try replaying."
-      );
-    }
-  }, [playClip]);
+      if (result === "failed") {
+        setError(
+          "Animation unavailable. Please try replaying."
+        );
+      }
+    },
+    [playClip]
+  );
 
-  // Automatically attempt to start the introduction with sound.
+  // ========================================
+  // INTRODUCTION WITH SOUND
+  // ========================================
+
+  const startIntroduction = useCallback(
+    async () => {
+      markIntroPending(true);
+
+      // Always attempt the introduction with sound.
+
+      const result =
+        await playClip("intro");
+
+      if (result === "played") {
+        markIntroPending(false);
+
+      } else if (
+        result === "failed" ||
+        result === "deferred"
+      ) {
+        // If Chrome blocks the spoken introduction,
+        // automatically start the movement video.
+        //
+        // Keep the spoken introduction pending until
+        // the visitor interacts with the hero.
+
+        await returnToIdle();
+      }
+    },
+    [
+      markIntroPending,
+      playClip,
+      returnToIdle,
+    ]
+  );
+
+  // ========================================
+  // AUTOMATIC PLAYBACK ON WEBSITE LOAD
+  // ========================================
 
   useEffect(() => {
     const container = containerRef.current;
@@ -239,130 +355,124 @@ export default function Hero() {
 
     let disposed = false;
     let initialized = false;
-    let resuming = false;
 
-    reducedRef.current = window.matchMedia(
+    const mediaQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
-    ).matches;
+    );
 
-    const initialize = async () => {
-      if (
-        disposed ||
-        initialized ||
-        busyRef.current ||
-        !canPlay()
-      ) {
-        return;
-      }
-
-      initialized = true;
-
-      // Respect the visitor's accessibility preference.
-
-      if (reducedRef.current) {
-        waitForIntroduction();
-        return;
-      }
-
-      // Introduction must always play first.
-
-      const success = await playClip("intro");
-
-      if (disposed) return;
-
-      // Do not mute or skip the introduction if autoplay is blocked.
-
-      if (!success) {
-        videos.current.intro?.pause();
-
-        waitForIntroduction();
-      }
-    };
+    reducedRef.current =
+      mediaQuery.matches;
 
     const syncPlayback = () => {
       if (disposed) return;
 
-      // Pause videos when the character is outside the viewport
-      // or when the browser tab is hidden.
+      // Pause videos when the hero is outside
+      // the viewport or browser tab is hidden.
 
       if (!canPlay()) {
-        if (!busyRef.current) {
-          Object.values(videos.current).forEach((video) =>
-            video?.pause()
-          );
+        Object.values(
+          videos.current
+        ).forEach((video) => {
+          video?.pause();
+        });
+
+        return;
+      }
+
+      // Initialize automatic playback.
+
+      if (!initialized) {
+        initialized = true;
+
+        if (reducedRef.current) {
+          void returnToIdle();
+        } else {
+          void startIntroduction();
         }
 
         return;
       }
 
-      if (!initialized && !awaitingStartRef.current) {
-        initialized = true;
-      }
-
-      if (!initialized) {
-        void initialize();
+      if (startingRef.current) {
         return;
       }
 
-      if (
-        busyRef.current ||
-        awaitingStartRef.current ||
-        resuming
-      ) {
-        return;
-      }
+      const current =
+        videos.current[activeRef.current];
 
-      const current = videos.current[activeRef.current];
+      // Resume playback when the hero becomes visible.
 
       if (
-        current &&
-        current.paused &&
+        current?.paused &&
         !current.ended &&
-        (activeRef.current !== "idle" || !reducedRef.current)
+        !(
+          activeRef.current === "idle" &&
+          reducedRef.current
+        )
       ) {
-        resuming = true;
+        if (
+          activeRef.current === "intro" &&
+          awaitingIntroRef.current
+        ) {
+          void startIntroduction();
 
-        enableAudio(current);
-
-        void current
-          .play()
-          .then(() => {
-            if (!disposed && !canPlay()) {
-              current.pause();
-            }
-          })
-          .catch((err) => {
-            if (!disposed) {
-              console.warn(
-                "[Hero] Resume blocked:",
-                err
-              );
-            }
-          })
-          .finally(() => {
-            resuming = false;
-          });
+        } else {
+          void playClip(
+            activeRef.current,
+            false
+          );
+        }
       }
     };
 
-    // Observe character visibility.
+    // Observe hero visibility.
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visibleRef.current = entry.isIntersecting;
+    const observer =
+      new IntersectionObserver(
+        ([entry]) => {
+          visibleRef.current =
+            entry.isIntersecting;
 
+          syncPlayback();
+        },
+        {
+          threshold: 0.2,
+        }
+      );
+
+    // Respond to reduced-motion changes.
+
+    const updateMotionPreference = () => {
+      reducedRef.current =
+        mediaQuery.matches;
+
+      if (
+        reducedRef.current &&
+        activeRef.current === "idle"
+      ) {
+        videos.current.idle?.pause();
+
+      } else {
         syncPlayback();
-      },
-      {
-        threshold: 0.2,
       }
-    );
+    };
 
     observer.observe(container);
 
-    // Attempt playback immediately when the website opens.
+    document.addEventListener(
+      "visibilitychange",
+      syncPlayback
+    );
 
-    const rect = container.getBoundingClientRect();
+    mediaQuery.addEventListener(
+      "change",
+      updateMotionPreference
+    );
+
+    // Determine initial visibility immediately.
+
+    const rect =
+      container.getBoundingClientRect();
 
     visibleRef.current =
       rect.width > 0 &&
@@ -372,17 +482,14 @@ export default function Hero() {
 
     syncPlayback();
 
-    document.addEventListener(
-      "visibilitychange",
-      syncPlayback
-    );
+    // Cleanup.
 
     return () => {
       disposed = true;
 
       requestRef.current += 1;
 
-      busyRef.current = false;
+      startingRef.current = false;
 
       observer.disconnect();
 
@@ -391,83 +498,90 @@ export default function Hero() {
         syncPlayback
       );
 
-      Object.values(videos.current).forEach((video) =>
-        video?.pause()
+      mediaQuery.removeEventListener(
+        "change",
+        updateMotionPreference
       );
-    };
-  }, [canPlay, playClip, waitForIntroduction]);
 
-  // Display the waving emoji after five seconds.
+      Object.values(
+        videos.current
+      ).forEach((video) => {
+        video?.pause();
+      });
+    };
+  }, [
+    canPlay,
+    playClip,
+    returnToIdle,
+    startIntroduction,
+  ]);
+
+  // ========================================
+  // WAVING HAND ANIMATION
+  // ========================================
 
   useEffect(() => {
     if (
       active !== "idle" ||
-      awaitingStart ||
-      busy ||
-      showWave ||
-      (!playing && !reducedRef.current)
+      awaitingIntro ||
+      !playing ||
+      showWave
     ) {
       return;
     }
 
-    const timer = window.setTimeout(() => {
-      if (
-        canPlay() &&
-        !busyRef.current &&
-        !awaitingStartRef.current &&
-        activeRef.current === "idle"
-      ) {
-        setShowWave(true);
-      }
-    }, WAVE_DELAY);
+    const timer = window.setTimeout(
+      () => {
+        if (
+          canPlay() &&
+          activeRef.current === "idle"
+        ) {
+          setShowWave(true);
+        }
+      },
+      5000
+    );
 
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, [
     active,
-    awaitingStart,
-    busy,
+    awaitingIntro,
     playing,
     showWave,
     canPlay,
   ]);
 
-  // Replay the full introduction.
+  // ========================================
+  // REPLAY INTRODUCTION
+  // ========================================
 
-  const replayIntro = async () => {
-    if (busyRef.current) return;
-
+  const replayIntro = () => {
+    pausedRef.current = false;
     visibleRef.current = true;
 
-    pausedRef.current = false;
-
-    const success = await playClip("intro");
-
-    if (!success) {
-      waitForIntroduction();
-
-      setError(
-        "Couldn't play the introduction. Please try again."
-      );
-    }
+    void startIntroduction();
   };
 
-  // If the browser blocks autoplay, retry on the first
-  // ordinary click inside the homepage.
+  // ========================================
+  // FIRST VISITOR INTERACTION
+  // ========================================
 
   const handleHomepageClick = (
     event: MouseEvent<HTMLElement>
   ) => {
     if (
       !event.isTrusted ||
-      !awaitingStartRef.current ||
-      busyRef.current ||
+      !awaitingIntroRef.current ||
       reducedRef.current ||
       !canPlay()
     ) {
       return;
     }
 
-    // Do not interfere with links or other controls.
+    // Do not interfere with navigation links,
+    // buttons, forms or other interactive elements.
 
     if (
       event.target instanceof Element &&
@@ -478,143 +592,142 @@ export default function Hero() {
       return;
     }
 
-    void replayIntro();
+    // Start the complete introduction with sound.
+
+    replayIntro();
   };
 
-  // Clicking the character replays the introduction.
+  // ========================================
+  // CHARACTER INTERACTION
+  // ========================================
 
   const handleCharacterClick = () => {
-    if (awaitingStartRef.current) {
-      void replayIntro();
-      return;
-    }
-
-    const current = videos.current[activeRef.current];
-
     if (
-      activeRef.current !== "idle" &&
-      current &&
-      !current.paused &&
-      !current.ended
+      awaitingIntroRef.current ||
+      activeRef.current === "idle"
     ) {
-      return;
-    }
+      replayIntro();
 
-    void replayIntro();
+    } else if (
+      videos.current[activeRef.current]?.paused
+    ) {
+      pausedRef.current = false;
+
+      void playClip(
+        activeRef.current,
+        false
+      );
+    }
   };
 
-  // Clicking the waving emoji plays the greeting.
+  // ========================================
+  // HI VIDEO
+  // ========================================
 
   const handleWaveClick = async () => {
     if (
-      busyRef.current ||
-      awaitingStartRef.current ||
-      activeRef.current !== "idle"
+      activeRef.current !== "idle" ||
+      awaitingIntroRef.current
     ) {
       return;
     }
 
-    visibleRef.current = true;
-
     pausedRef.current = false;
 
-    const success = await playClip("hi");
+    const result =
+      await playClip("hi");
 
-    if (!success) {
+    if (result === "failed") {
       await returnToIdle();
 
       setError(
         "Greeting unavailable. Please try again."
       );
-
-      setShowWave(true);
     }
   };
 
-  // Return to idle after introduction or greeting.
+  // ========================================
+  // VIDEO COMPLETION
+  // ========================================
 
   const handleEnded = (clip: Clip) => {
     if (
-      clip !== activeRef.current ||
       clip === "idle" ||
-      busyRef.current
+      clip !== activeRef.current ||
+      !videos.current[clip]?.ended
     ) {
       return;
     }
 
-    awaitingStartRef.current = false;
+    markIntroPending(false);
 
-    setAwaitingStart(false);
+    // Return to movement after the
+    // introduction or greeting ends.
 
     void returnToIdle();
   };
 
-  // Compact play and pause control.
+  // ========================================
+  // PLAY / PAUSE BUTTON
+  // ========================================
 
-  const togglePlayback = async () => {
-    if (busyRef.current) return;
+  const togglePlayback = () => {
+    const current =
+      videos.current[activeRef.current];
 
-    if (awaitingStartRef.current) {
-      await replayIntro();
-      return;
-    }
+    if (!current) return;
 
-    const video = videos.current[activeRef.current];
-
-    if (!video) return;
-
-    if (!video.paused) {
+    if (!current.paused) {
       pausedRef.current = true;
 
-      video.pause();
+      requestRef.current += 1;
+
+      startingRef.current = false;
+
+      current.pause();
+
+      setPlaying(false);
 
       return;
     }
 
     pausedRef.current = false;
 
-    try {
-      if (video.ended) {
-        video.currentTime = 0;
-      }
+    if (awaitingIntroRef.current) {
+      replayIntro();
 
-      enableAudio(video);
-
-      await video.play();
-
-      setPlaying(true);
-      setError("");
-    } catch (err) {
-      console.warn(
-        "[Hero] Playback failed:",
-        err
-      );
-
-      setPlaying(false);
-
-      setError(
-        "Playback unavailable. Please try again."
+    } else {
+      void playClip(
+        activeRef.current,
+        false,
+        true
       );
     }
   };
 
-  const playLabel = awaitingStart
-    ? "Play introduction with sound"
-    : playing
-      ? "Pause animation"
+  const playLabel = playing
+    ? "Pause animation"
+    : awaitingIntro
+      ? "Play introduction with sound"
       : "Play animation";
 
   const message =
     error ||
-    (awaitingStart
-      ? "Select the character or play icon to hear the introduction."
-      : active === "intro"
-        ? "Introduction"
-        : active === "hi"
-          ? "Greeting"
-          : showWave
-            ? "Select the waving hand to play the greeting."
-            : "Interactive character ready.");
+    (
+      awaitingIntro
+        ? "Select the character or replay icon to hear the introduction."
+        : active === "intro"
+          ? "Introduction"
+          : active === "hi"
+            ? "Greeting"
+            : showWave
+              ? "Select the waving hand to play the greeting."
+              : "Interactive character ready."
+    );
+
+  // ========================================
+  // HERO SECTION
+  // ========================================
 
   return (
     <section
@@ -622,7 +735,6 @@ export default function Hero() {
       onClick={handleHomepageClick}
       className="section-container py-8 lg:py-12"
     >
-
       {/* Main hero card */}
 
       <div className="overflow-hidden rounded-[2.25rem] border border-forest/5 bg-sage px-6 pt-10 sm:px-10 lg:rounded-[3rem] lg:px-12 lg:pt-12">
@@ -640,7 +752,10 @@ export default function Hero() {
             <h1 className="mt-3 text-[clamp(3.15rem,7vw,6.25rem)] font-bold leading-[0.95] tracking-tight text-forest">
               Manali
               <br />
-              Gandhi<span className="text-olive">.</span>
+              Gandhi
+              <span className="text-olive">
+                .
+              </span>
             </h1>
 
             <p className="accent-text mt-6 text-2xl leading-snug sm:text-3xl">
@@ -652,18 +767,26 @@ export default function Hero() {
             </p>
 
             <p className="mt-3 max-w-lg text-base leading-relaxed text-forest/75">
-              I combine software engineering, artificial
-              intelligence and creativity to build meaningful,
-              scalable digital solutions.
+              I combine software engineering,
+              artificial intelligence and creativity
+              to build meaningful, scalable
+              digital solutions.
             </p>
+
+            {/* Location */}
 
             <div className="mt-5 flex items-center gap-2 text-sm text-olive">
 
-              <MapPin size={17} aria-hidden="true" />
+              <MapPin
+                size={17}
+                aria-hidden="true"
+              />
 
               Dubai, United Arab Emirates
 
             </div>
+
+            {/* Main actions */}
 
             <div className="mt-7 flex flex-wrap gap-3">
 
@@ -671,14 +794,12 @@ export default function Hero() {
                 href="#projects"
                 className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-olive"
               >
-
                 Explore My Work
 
                 <ArrowUpRight
                   size={18}
                   aria-hidden="true"
                 />
-
               </a>
 
               <a
@@ -686,21 +807,21 @@ export default function Hero() {
                 download
                 className="inline-flex items-center gap-2 rounded-full border border-forest/25 px-5 py-3.5 text-sm font-medium text-forest transition-colors hover:bg-cream"
               >
-
                 Download CV
 
                 <Download
                   size={18}
                   aria-hidden="true"
                 />
-
               </a>
 
             </div>
 
           </div>
 
-          {/* Interactive character */}
+          {/* ========================================
+              INTERACTIVE CHARACTER
+          ======================================== */}
 
           <div
             ref={containerRef}
@@ -709,7 +830,7 @@ export default function Hero() {
 
             <div className="relative h-[340px] sm:h-[450px] lg:h-[540px]">
 
-              {/* Seamless video edges */}
+              {/* Seamless background edges */}
 
               <div
                 className="absolute inset-0 overflow-hidden"
@@ -726,7 +847,7 @@ export default function Hero() {
                 }}
               >
 
-                {/* All three preloaded videos */}
+                {/* All three character videos */}
 
                 {CLIPS.map((clip) => (
 
@@ -734,7 +855,8 @@ export default function Hero() {
                     key={clip.id}
 
                     ref={(element) => {
-                      videos.current[clip.id] = element;
+                      videos.current[clip.id] =
+                        element;
                     }}
 
                     src={clip.src}
@@ -745,7 +867,7 @@ export default function Hero() {
                         : undefined
                     }
 
-                    muted={false}
+                    muted={clip.id === "idle"}
 
                     loop={clip.id === "idle"}
 
@@ -756,18 +878,28 @@ export default function Hero() {
                     aria-hidden="true"
 
                     onPlaying={() => {
-                      if (activeRef.current === clip.id) {
+                      if (
+                        activeRef.current ===
+                        clip.id
+                      ) {
                         setPlaying(true);
                       }
                     }}
 
                     onPause={() => {
-                      if (activeRef.current === clip.id) {
+                      if (
+                        activeRef.current ===
+                          clip.id &&
+                        videos.current[clip.id]
+                          ?.paused
+                      ) {
                         setPlaying(false);
                       }
                     }}
 
-                    onEnded={() => handleEnded(clip.id)}
+                    onEnded={() => {
+                      handleEnded(clip.id);
+                    }}
 
                     onError={(event) => {
                       console.warn(
@@ -776,7 +908,10 @@ export default function Hero() {
                         event.currentTarget.error
                       );
 
-                      if (activeRef.current === clip.id) {
+                      if (
+                        activeRef.current ===
+                        clip.id
+                      ) {
                         setPlaying(false);
 
                         setError(
@@ -786,16 +921,19 @@ export default function Hero() {
                     }}
 
                     style={{
-                      filter: `brightness(${clip.brightness})`,
+                      filter:
+                        `brightness(${clip.brightness})`,
                     }}
 
                     className={
                       "pointer-events-none absolute inset-0 h-full w-full " +
                       "object-cover object-center transition-opacity duration-[250ms] " +
                       "ease-in-out motion-reduce:transition-none " +
-                      (active === clip.id
-                        ? "opacity-100"
-                        : "opacity-0")
+                      (
+                        active === clip.id
+                          ? "opacity-100"
+                          : "opacity-0"
+                      )
                     }
                   />
 
@@ -810,35 +948,31 @@ export default function Hero() {
 
                 onClick={handleCharacterClick}
 
-                disabled={busy}
-
                 aria-label={
-                  awaitingStart
+                  awaitingIntro
                     ? "Play Manali's introduction with sound"
-                    : "Replay Manali's introduction"
+                    : "Play Manali's character"
                 }
 
                 title={
-                  awaitingStart
+                  awaitingIntro
                     ? "Play introduction with sound"
-                    : "Replay introduction"
+                    : "Interact with Manali"
                 }
 
-                className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-2 focus-visible:outline-olive disabled:cursor-wait"
+                className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-2 focus-visible:outline-olive"
               />
 
-              {/* Interactive waving emoji */}
+              {/* Waving hand button */}
 
               {showWave &&
-                !awaitingStart &&
+                !awaitingIntro &&
                 active === "idle" && (
 
                   <button
                     type="button"
 
                     onClick={handleWaveClick}
-
-                    disabled={busy}
 
                     aria-label="Play short greeting"
 
@@ -862,7 +996,9 @@ export default function Hero() {
 
             </div>
 
-            {/* Original compact playback controls */}
+            {/* ========================================
+                COMPACT PLAYBACK CONTROLS
+            ======================================== */}
 
             <div className="relative z-20 flex flex-wrap items-center justify-end gap-3 pb-6">
 
@@ -883,14 +1019,12 @@ export default function Hero() {
 
               <div className="flex flex-wrap items-center gap-2">
 
-                {/* Play / Pause icon */}
+                {/* Play and pause */}
 
                 <button
                   type="button"
 
                   onClick={togglePlayback}
-
-                  disabled={busy}
 
                   aria-label={playLabel}
 
@@ -899,7 +1033,7 @@ export default function Hero() {
                   className={CONTROL_CLASS}
                 >
 
-                  {playing && !awaitingStart ? (
+                  {playing ? (
 
                     <Pause
                       size={18}
@@ -917,14 +1051,12 @@ export default function Hero() {
 
                 </button>
 
-                {/* Replay icon */}
+                {/* Replay introduction */}
 
                 <button
                   type="button"
 
                   onClick={replayIntro}
-
-                  disabled={busy}
 
                   aria-label="Replay full introduction"
 
@@ -950,7 +1082,9 @@ export default function Hero() {
 
       </div>
 
-      {/* Professional statistics */}
+      {/* ========================================
+          PROFESSIONAL STATISTICS
+      ======================================== */}
 
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
 
@@ -974,7 +1108,7 @@ export default function Hero() {
 
         ))}
 
-        {/* Dubai location and local time */}
+        {/* Dubai location and live local time */}
 
         <div className="rounded-3xl border border-forest/5 bg-white px-6 py-5">
 
@@ -986,16 +1120,18 @@ export default function Hero() {
 
             <span
               aria-hidden="true"
+
               className="h-2.5 w-2.5 shrink-0 rounded-full bg-olive"
             />
 
           </div>
 
           <p className="mt-1.5 text-sm text-forest/75">
-
             Local time
-            {dubaiTime ? ` · ${dubaiTime}` : ""}
 
+            {dubaiTime
+              ? ` · ${dubaiTime}`
+              : ""}
           </p>
 
         </div>
@@ -1006,6 +1142,7 @@ export default function Hero() {
 
       <a
         href="#about"
+
         className="mt-8 flex items-center justify-center gap-2 text-sm font-medium text-olive"
       >
 
