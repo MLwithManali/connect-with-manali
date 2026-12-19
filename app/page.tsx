@@ -130,6 +130,8 @@ const profileSchema = {
       "https://www.linkedin.com/in/manali-gandhi-44b465384/",
 
       "https://github.com/MLwithManali",
+
+      "https://orcid.org/0009-0006-6602-1447",
     ],
   },
 
