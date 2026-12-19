@@ -1,12 +1,57 @@
+
 import type { NextConfig } from "next";
 
+// ========================================
+// HTTP SECURITY HEADERS
+// ========================================
+
+const securityHeaders = [
+  {
+    key: "X-Content-Type-Options",
+    value: "nosniff",
+  },
+  {
+    key: "X-Frame-Options",
+    value: "DENY",
+  },
+  {
+    key: "Referrer-Policy",
+    value: "strict-origin-when-cross-origin",
+  },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), geolocation=()",
+  },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
+  },
+];
+
+// ========================================
+// NEXT.JS CONFIGURATION
+// ========================================
+
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Remove framework identification.
+  poweredByHeader: false,
+
+  // Preserve existing experimental features.
   experimental: {
     agentFeedback: true,
   },
+
+  // Performance optimization.
   cacheComponents: true,
+
   partialPrefetching: true,
+
+  // Tailwind CSS and Turbopack configuration.
   turbopack: {
     rules: {
       "*.css": {
@@ -14,6 +59,16 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+
+  // Apply security headers to all routes.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+    ];
   },
 };
 
