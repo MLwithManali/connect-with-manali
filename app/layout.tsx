@@ -7,6 +7,8 @@ import {
   JetBrains_Mono,
 } from "next/font/google";
 
+import { Analytics } from "@vercel/analytics/next";
+
 import "./globals.css";
 
 // ========================================
@@ -59,11 +61,9 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 
-  // Google search title
+  // Google search title and description
 
   title: SITE_TITLE,
-
-  // Google search description
 
   description: SITE_DESCRIPTION,
 
@@ -152,7 +152,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-
       <body
         className={`
           ${inter.variable}
@@ -162,11 +161,12 @@ export default function RootLayout({
           antialiased
         `}
       >
-
         {children}
 
-      </body>
+        {/* Vercel Web Analytics */}
 
+        <Analytics />
+      </body>
     </html>
   );
 }
