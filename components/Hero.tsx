@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 
 import {
   ArrowUpRight,
@@ -52,12 +58,7 @@ const CONTROL_CLASS =
   "border border-forest/10 bg-cream/95 text-forest shadow-sm " +
   "transition-colors hover:bg-white disabled:cursor-wait disabled:opacity-50";
 
-const START_CLASS =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full " +
-  "bg-forest px-4 py-2.5 text-sm font-medium text-white shadow-sm " +
-  "transition-colors hover:bg-olive disabled:cursor-wait disabled:opacity-50";
-
-// Keep all videos unmuted.
+// Enable sound for all three videos.
 
 function enableAudio(video: HTMLVideoElement) {
   video.defaultMuted = false;
@@ -75,6 +76,7 @@ export default function Hero() {
   });
 
   const activeRef = useRef<Clip>("intro");
+
   const busyRef = useRef(false);
   const requestRef = useRef(0);
   const visibleRef = useRef(false);
@@ -123,12 +125,11 @@ export default function Hero() {
 
   const waitForIntroduction = useCallback(() => {
     awaitingStartRef.current = true;
-
     setAwaitingStart(true);
     setPlaying(false);
   }, []);
 
-  // Play the selected video with sound.
+  // Play a selected video with sound.
 
   const playClip = useCallback(
     async (next: Clip): Promise<boolean> => {
@@ -155,7 +156,7 @@ export default function Hero() {
           video.currentTime = 0;
         }
 
-        // Prevent overlapping videos and sound.
+        // Prevent overlapping videos and audio.
 
         for (const [id, other] of Object.entries(videos.current)) {
           if (id !== next) {
@@ -190,14 +191,18 @@ export default function Hero() {
 
         if (next === "intro") {
           awaitingStartRef.current = false;
-
           setAwaitingStart(false);
         }
 
         return true;
       } catch (err) {
         if (request === requestRef.current) {
-          console.warn(`[Hero] Could not play ${next}:`, err);
+          console.warn(
+            `[Hero] Could not play ${next}:`,
+            err instanceof Error
+              ? `${err.name}: ${err.message}`
+              : err
+          );
 
           setPlaying(false);
         }
@@ -206,7 +211,6 @@ export default function Hero() {
       } finally {
         if (request === requestRef.current) {
           busyRef.current = false;
-
           setBusy(false);
         }
       }
@@ -214,7 +218,7 @@ export default function Hero() {
     [canPlay]
   );
 
-  // Return to idle movement.
+  // Return to the idle movement video.
 
   const returnToIdle = useCallback(async () => {
     const success = await playClip("idle");
@@ -226,7 +230,7 @@ export default function Hero() {
     }
   }, [playClip]);
 
-  // Attempt automatic introduction with sound.
+  // Automatically attempt to start the introduction with sound.
 
   useEffect(() => {
     const container = containerRef.current;
@@ -253,16 +257,20 @@ export default function Hero() {
 
       initialized = true;
 
+      // Respect the visitor's accessibility preference.
+
       if (reducedRef.current) {
         waitForIntroduction();
         return;
       }
 
+      // Introduction must always play first.
+
       const success = await playClip("intro");
 
       if (disposed) return;
 
-      // Keep the video unmuted even when autoplay is blocked.
+      // Do not mute or skip the introduction if autoplay is blocked.
 
       if (!success) {
         videos.current.intro?.pause();
@@ -274,7 +282,7 @@ export default function Hero() {
     const syncPlayback = () => {
       if (disposed) return;
 
-      // Pause when the character is outside the viewport
+      // Pause videos when the character is outside the viewport
       // or when the browser tab is hidden.
 
       if (!canPlay()) {
@@ -325,7 +333,10 @@ export default function Hero() {
           })
           .catch((err) => {
             if (!disposed) {
-              console.warn("[Hero] Resume blocked:", err);
+              console.warn(
+                "[Hero] Resume blocked:",
+                err
+              );
             }
           })
           .finally(() => {
@@ -333,6 +344,8 @@ export default function Hero() {
           });
       }
     };
+
+    // Observe character visibility.
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -346,6 +359,8 @@ export default function Hero() {
     );
 
     observer.observe(container);
+
+    // Attempt playback immediately when the website opens.
 
     const rect = container.getBoundingClientRect();
 
@@ -366,6 +381,7 @@ export default function Hero() {
       disposed = true;
 
       requestRef.current += 1;
+
       busyRef.current = false;
 
       observer.disconnect();
@@ -381,7 +397,7 @@ export default function Hero() {
     };
   }, [canPlay, playClip, waitForIntroduction]);
 
-  // Show the waving emoji after five seconds of idle movement.
+  // Display the waving emoji after five seconds.
 
   useEffect(() => {
     if (
@@ -415,12 +431,13 @@ export default function Hero() {
     canPlay,
   ]);
 
-  // Replay the introduction.
+  // Replay the full introduction.
 
   const replayIntro = async () => {
     if (busyRef.current) return;
 
     visibleRef.current = true;
+
     pausedRef.current = false;
 
     const success = await playClip("intro");
@@ -434,7 +451,37 @@ export default function Hero() {
     }
   };
 
-  // Clicking the character starts the introduction.
+  // If the browser blocks autoplay, retry on the first
+  // ordinary click inside the homepage.
+
+  const handleHomepageClick = (
+    event: MouseEvent<HTMLElement>
+  ) => {
+    if (
+      !event.isTrusted ||
+      !awaitingStartRef.current ||
+      busyRef.current ||
+      reducedRef.current ||
+      !canPlay()
+    ) {
+      return;
+    }
+
+    // Do not interfere with links or other controls.
+
+    if (
+      event.target instanceof Element &&
+      event.target.closest(
+        "a, button, input, textarea, select, [role='button']"
+      )
+    ) {
+      return;
+    }
+
+    void replayIntro();
+  };
+
+  // Clicking the character replays the introduction.
 
   const handleCharacterClick = () => {
     if (awaitingStartRef.current) {
@@ -456,7 +503,7 @@ export default function Hero() {
     void replayIntro();
   };
 
-  // Clicking the waving hand plays the greeting.
+  // Clicking the waving emoji plays the greeting.
 
   const handleWaveClick = async () => {
     if (
@@ -468,6 +515,7 @@ export default function Hero() {
     }
 
     visibleRef.current = true;
+
     pausedRef.current = false;
 
     const success = await playClip("hi");
@@ -483,7 +531,7 @@ export default function Hero() {
     }
   };
 
-  // After the introduction or greeting, return to idle.
+  // Return to idle after introduction or greeting.
 
   const handleEnded = (clip: Clip) => {
     if (
@@ -501,7 +549,7 @@ export default function Hero() {
     void returnToIdle();
   };
 
-  // Play and pause controls.
+  // Compact play and pause control.
 
   const togglePlayback = async () => {
     if (busyRef.current) return;
@@ -537,7 +585,10 @@ export default function Hero() {
       setPlaying(true);
       setError("");
     } catch (err) {
-      console.warn("[Hero] Playback failed:", err);
+      console.warn(
+        "[Hero] Playback failed:",
+        err
+      );
 
       setPlaying(false);
 
@@ -556,7 +607,7 @@ export default function Hero() {
   const message =
     error ||
     (awaitingStart
-      ? "Select Play introduction with sound to begin."
+      ? "Select the character or play icon to hear the introduction."
       : active === "intro"
         ? "Introduction"
         : active === "hi"
@@ -568,8 +619,10 @@ export default function Hero() {
   return (
     <section
       id="home"
+      onClick={handleHomepageClick}
       className="section-container py-8 lg:py-12"
     >
+
       {/* Main hero card */}
 
       <div className="overflow-hidden rounded-[2.25rem] border border-forest/5 bg-sage px-6 pt-10 sm:px-10 lg:rounded-[3rem] lg:px-12 lg:pt-12">
@@ -600,8 +653,8 @@ export default function Hero() {
 
             <p className="mt-3 max-w-lg text-base leading-relaxed text-forest/75">
               I combine software engineering, artificial
-              intelligence and creativity to build
-              meaningful, scalable digital solutions.
+              intelligence and creativity to build meaningful,
+              scalable digital solutions.
             </p>
 
             <div className="mt-5 flex items-center gap-2 text-sm text-olive">
@@ -618,12 +671,14 @@ export default function Hero() {
                 href="#projects"
                 className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-olive"
               >
+
                 Explore My Work
 
                 <ArrowUpRight
                   size={18}
                   aria-hidden="true"
                 />
+
               </a>
 
               <a
@@ -631,12 +686,14 @@ export default function Hero() {
                 download
                 className="inline-flex items-center gap-2 rounded-full border border-forest/25 px-5 py-3.5 text-sm font-medium text-forest transition-colors hover:bg-cream"
               >
+
                 Download CV
 
                 <Download
                   size={18}
                   aria-hidden="true"
                 />
+
               </a>
 
             </div>
@@ -672,6 +729,7 @@ export default function Hero() {
                 {/* All three preloaded videos */}
 
                 {CLIPS.map((clip) => (
+
                   <video
                     key={clip.id}
 
@@ -740,11 +798,12 @@ export default function Hero() {
                         : "opacity-0")
                     }
                   />
+
                 ))}
 
               </div>
 
-              {/* Character click area */}
+              {/* Invisible character interaction area */}
 
               <button
                 type="button"
@@ -768,7 +827,7 @@ export default function Hero() {
                 className="absolute inset-0 z-10 rounded-3xl focus-visible:outline-2 focus-visible:outline-olive disabled:cursor-wait"
               />
 
-              {/* Interactive wave button */}
+              {/* Interactive waving emoji */}
 
               {showWave &&
                 !awaitingStart &&
@@ -792,14 +851,18 @@ export default function Hero() {
                       animationIterationCount: 1,
                     }}
                   >
-                    <span aria-hidden="true">👋</span>
+
+                    <span aria-hidden="true">
+                      👋
+                    </span>
+
                   </button>
 
                 )}
 
             </div>
 
-            {/* Playback controls */}
+            {/* Original compact playback controls */}
 
             <div className="relative z-20 flex flex-wrap items-center justify-end gap-3 pb-6">
 
@@ -811,14 +874,16 @@ export default function Hero() {
               </p>
 
               {error && (
+
                 <p className="mr-auto text-sm text-forest/75">
                   {error}
                 </p>
+
               )}
 
               <div className="flex flex-wrap items-center gap-2">
 
-                {/* Play introduction / Play / Pause */}
+                {/* Play / Pause icon */}
 
                 <button
                   type="button"
@@ -831,34 +896,28 @@ export default function Hero() {
 
                   title={playLabel}
 
-                  className={
-                    awaitingStart
-                      ? START_CLASS
-                      : CONTROL_CLASS
-                  }
+                  className={CONTROL_CLASS}
                 >
 
                   {playing && !awaitingStart ? (
+
                     <Pause
                       size={18}
                       aria-hidden="true"
                     />
+
                   ) : (
+
                     <Play
                       size={18}
                       aria-hidden="true"
                     />
-                  )}
 
-                  {awaitingStart && (
-                    <span>
-                      Play introduction with sound
-                    </span>
                   )}
 
                 </button>
 
-                {/* Replay introduction */}
+                {/* Replay icon */}
 
                 <button
                   type="button"
@@ -873,10 +932,12 @@ export default function Hero() {
 
                   className={CONTROL_CLASS}
                 >
+
                   <RotateCcw
                     size={18}
                     aria-hidden="true"
                   />
+
                 </button>
 
               </div>
@@ -913,7 +974,7 @@ export default function Hero() {
 
         ))}
 
-        {/* Dubai location and current time */}
+        {/* Dubai location and local time */}
 
         <div className="rounded-3xl border border-forest/5 bg-white px-6 py-5">
 
@@ -925,15 +986,16 @@ export default function Hero() {
 
             <span
               aria-hidden="true"
-
               className="h-2.5 w-2.5 shrink-0 rounded-full bg-olive"
             />
 
           </div>
 
           <p className="mt-1.5 text-sm text-forest/75">
+
             Local time
             {dubaiTime ? ` · ${dubaiTime}` : ""}
+
           </p>
 
         </div>
@@ -944,9 +1006,9 @@ export default function Hero() {
 
       <a
         href="#about"
-
         className="mt-8 flex items-center justify-center gap-2 text-sm font-medium text-olive"
       >
+
         <ArrowDown
           size={18}
           aria-hidden="true"
