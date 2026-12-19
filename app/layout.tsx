@@ -9,17 +9,24 @@ import {
 
 import "./globals.css";
 
-// Website identity
+// ========================================
+// WEBSITE IDENTITY
+// ========================================
+
+const SITE_URL =
+  "https://connect-with-manali.vercel.app";
 
 const SITE_NAME = "connectWithManali()";
 
 const SITE_TITLE =
-  "Manali Gandhi | AI Engineer & Full Stack Developer | Dubai";
+  "Manali Gandhi (Manali Modi) | AI Engineer & Full Stack Developer";
 
 const SITE_DESCRIPTION =
-  "Meet Manali Gandhi, a Dubai-based AI engineer and full stack developer. Explore her experience, projects, research, CV and interactive AI career assistant.";
+  "Explore the professional portfolio of Manali Gandhi, also known as Manali Modi, a Dubai-based AI Engineer and Full Stack Developer with an MSc in Artificial Intelligence from Heriot-Watt University. Discover her experience, technical skills, projects, research and interactive AI assistant.";
 
-// Global typography
+// ========================================
+// GLOBAL TYPOGRAPHY
+// ========================================
 
 const inter = Inter({
   subsets: ["latin"],
@@ -45,29 +52,52 @@ const jetbrains = JetBrains_Mono({
   display: "swap",
 });
 
-// Website metadata and social sharing
+// ========================================
+// SEO AND WEBSITE METADATA
+// ========================================
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+
+  // Google search title
+
   title: SITE_TITLE,
+
+  // Google search description
 
   description: SITE_DESCRIPTION,
 
   applicationName: SITE_NAME,
 
+  // Website author
+
   authors: [
     {
       name: "Manali Gandhi",
+      url: SITE_URL,
     },
   ],
 
   creator: "Manali Gandhi",
 
-  // LinkedIn, WhatsApp and other social platforms
+  publisher: "Manali Gandhi",
+
+  // Official website URL
+
+  alternates: {
+    canonical: "/",
+  },
+
+  // ========================================
+  // SOCIAL MEDIA SHARING
+  // ========================================
 
   openGraph: {
     title: SITE_TITLE,
 
     description: SITE_DESCRIPTION,
+
+    url: SITE_URL,
 
     siteName: SITE_NAME,
 
@@ -76,7 +106,9 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
 
-  // X / Twitter sharing
+  // ========================================
+  // X / TWITTER SHARING
+  // ========================================
 
   twitter: {
     card: "summary",
@@ -86,16 +118,32 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
 
-  // Search engine indexing
+  // ========================================
+  // GOOGLE SEARCH ENGINE INDEXING
+  // ========================================
 
   robots: {
     index: true,
 
     follow: true,
+
+    googleBot: {
+      index: true,
+
+      follow: true,
+
+      "max-image-preview": "large",
+
+      "max-snippet": -1,
+
+      "max-video-preview": -1,
+    },
   },
 };
 
-// Root layout
+// ========================================
+// ROOT LAYOUT
+// ========================================
 
 export default function RootLayout({
   children,
