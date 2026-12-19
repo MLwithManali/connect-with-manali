@@ -4,7 +4,7 @@ import {
   ASSISTANT_INSTRUCTIONS,
 } from "@/lib/portfolio-knowledge";
 
-// Public professional contact information
+// Approved public professional information
 
 const PUBLIC_CONTACTS = {
   email: "manaligandhiuae@gmail.com",
@@ -12,110 +12,138 @@ const PUBLIC_CONTACTS = {
   linkedin:
     "https://www.linkedin.com/in/manali-gandhi-44b465384/",
 
-  github: "https://github.com/MLwithManali",
+  github:
+    "https://github.com/MLwithManali",
 } as const;
 
-const CONTACT_OPTIONS = [
-  "Email: " + PUBLIC_CONTACTS.email,
+// Fixed CV response
 
-  "LinkedIn: " + PUBLIC_CONTACTS.linkedin,
+const CONTACT_CV_REPLY =
+  "Manali's professional contact details are available in her CV. " +
+  "Please use the Download CV button to access them.";
 
-  "GitHub (projects and code): " +
-    PUBLIC_CONTACTS.github,
-
-  "",
-
-  "For a job opportunity or collaboration, you can also use the Send a message button on this portfolio.",
-].join("\n");
-
-// Direct contact responses
+// ========================================
+// DIRECT CONTACT RESPONSES
+// ========================================
 
 function getDirectContactReply(
   question: string
 ): string | null {
-  const q = question.toLowerCase().trim();
+  const q = question
+    .toLowerCase()
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
 
-  // Phone number and WhatsApp requests
+  // Phone, mobile and WhatsApp requests
 
   const phoneRequest =
-    /\b(?:phone|mobile|telephone|whatsapp|contact)\s*(?:number|no\.?|#)\b/.test(
+    /\b(?:phone|mobile|telephone|cell(?:\s*phone)?|whats\s*app|contact)\s*[- ]?\s*(?:number|num|no\.?|#)(?!\w)/.test(
       q
     ) ||
-    /\b(?:phone|mobile|whatsapp)\b.*\b(?:manali|her|hers)\b/.test(
+    /\b(?:her|manali(?:'s)?|your)\s+(?:number|phone|mobile|telephone|whats\s*app)\b/.test(
       q
     ) ||
-    /\b(?:manali|her|hers)\b.*\b(?:phone|mobile|whatsapp)\b/.test(
+    /\b(?:phone|mobile|telephone|whats\s*app)\b.*\b(?:manali|her|hers)\b/.test(
       q
     ) ||
-    /\b(?:can i|how (?:can|do) i)\s+call\b/.test(
+    /\b(?:manali|her|hers)\b.*\b(?:phone|mobile|telephone|whats\s*app)\b/.test(
       q
     ) ||
-    /^(?:phone|mobile|whatsapp|telephone)\??\s*$/.test(
+    /\b(?:can i|may i|how (?:can|do) i|how to)\s+call\b/.test(
+      q
+    ) ||
+    /^(?:phone|mobile|telephone|whats\s*app|number|contact no)[.!?]?\s*$/.test(
       q
     );
 
-  if (phoneRequest) {
-    return (
-      "Manali's phone number is not publicly shared, but you can reach her through the following professional channels:\n\n" +
-      CONTACT_OPTIONS
-    );
-  }
-
-  // General contact information
+  // General contact details
 
   const generalContactRequest =
-    /\bcontact (?:details|information|info|options)\b/.test(
+    /\bcontact\s*[- ]?\s*(?:details?|information|info|options?)\b/.test(
       q
     ) ||
     /\b(?:how|where)\b.*\b(?:contact|reach|get in touch|connect with)\b/.test(
       q
     ) ||
-    /^(?:contact|contact manali|contact her|how to contact her)[.!?]?\s*$/.test(
+    /\b(?:contact|reach|get in touch with|connect with)\s+(?:manali(?: gandhi)?|her|you)\b/.test(
       q
-    );
+    ) ||
+    /\b(?:manali(?:'s)?|her|your)\s+contact\b/.test(
+      q
+    ) ||
+    /^contact[.!?]?\s*$/.test(q);
 
-  if (generalContactRequest) {
-    return (
-      "You can connect with Manali through these professional channels:\n\n" +
-      CONTACT_OPTIONS
-    );
-  }
-
-  // Email requests
+  // Return ONLY the CV-related answer.
 
   if (
-    /^(?:(?:her|manali's)\s+)?(?:e-?mail|gmail)(?:\s+(?:id|address))?[.!?]?\s*$/.test(
-      q
-    )
+    phoneRequest ||
+    generalContactRequest
   ) {
+    return CONTACT_CV_REPLY;
+  }
+
+  // ========================================
+  // INDIVIDUAL PROFESSIONAL EMAIL REQUESTS
+  // ========================================
+
+  const emailRequest =
+    /\b(?:e-?mail|gmail)\s*(?:id|address)\b/.test(
+      q
+    ) ||
+    /^(?:(?:her|manali's|your)\s+)?(?:e-?mail|gmail)[.!?]?\s*$/.test(
+      q
+    ) ||
+    /\b(?:what|give|share|send|provide|show|know|tell|need|want)\b.*\b(?:e-?mail|gmail)\b/.test(
+      q
+    );
+
+  if (emailRequest) {
     return (
       "Manali's professional email is " +
       PUBLIC_CONTACTS.email +
-      ". You can also use the Send a message button to submit your enquiry."
+      "."
     );
   }
 
-  // LinkedIn requests
+  // ========================================
+  // INDIVIDUAL LINKEDIN REQUESTS
+  // ========================================
 
-  if (
-    /^(?:(?:her|manali's)\s+)?linkedin(?:\s+(?:profile|id|link|url))?[.!?]?\s*$/.test(
+  const linkedinRequest =
+    /\blinked\s*in\s*(?:profile|id|link|url)\b/.test(
       q
-    )
-  ) {
+    ) ||
+    /^(?:(?:her|manali's|your)\s+)?linked\s*in[.!?]?\s*$/.test(
+      q
+    ) ||
+    /\b(?:what|give|share|send|provide|show|know|tell|need|want)\b.*\blinked\s*in\b/.test(
+      q
+    );
+
+  if (linkedinRequest) {
     return (
       "Connect professionally with Manali on LinkedIn:\n" +
-      PUBLIC_CONTACTS.linkedin +
-      "\n\nYou can also send her an enquiry through this portfolio."
+      PUBLIC_CONTACTS.linkedin
     );
   }
 
-  // GitHub requests
+  // ========================================
+  // INDIVIDUAL GITHUB REQUESTS
+  // ========================================
 
-  if (
-    /^(?:(?:her|manali's)\s+)?github(?:\s+(?:profile|id|link|url))?[.!?]?\s*$/.test(
+  const githubRequest =
+    /\bgit\s*hub\s*(?:profile|id|link|url)\b/.test(
       q
-    )
-  ) {
+    ) ||
+    /^(?:(?:her|manali's|your)\s+)?git\s*hub[.!?]?\s*$/.test(
+      q
+    ) ||
+    /\b(?:what|give|share|send|provide|show|know|tell|need|want)\b.*\bgit\s*hub\b/.test(
+      q
+    );
+
+  if (githubRequest) {
     return (
       "Explore Manali's projects and code on GitHub:\n" +
       PUBLIC_CONTACTS.github
@@ -125,18 +153,51 @@ function getDirectContactReply(
   return null;
 }
 
-// Intelligent response instructions
+// ========================================
+// INTELLIGENT RESPONSE INSTRUCTIONS
+// ========================================
 
 const RESPONSE_RULES = `
 
-For every question, answer using verified portfolio facts first.
+Use verified portfolio facts first.
 
 If information is incomplete, private or unavailable,
-say so briefly and give the closest relevant verified fact,
-portfolio section or next action.
+offer the closest relevant verified fact, portfolio
+section or next action.
 
-Do not invent facts, links, project completion
-or hiring commitments.
+Do not invent information.
+
+
+CONTACT PRIVACY — IMPORTANT
+
+For general contact details, phone numbers, mobile
+numbers, telephone numbers, WhatsApp numbers, and
+questions about how to contact Manali, answer only:
+
+${CONTACT_CV_REPLY}
+
+Do not add phone numbers, email addresses, LinkedIn,
+GitHub, personal information or other alternatives
+to that general contact reply.
+
+If the visitor explicitly requests only a public
+professional email address, LinkedIn profile or
+GitHub profile, these approved values may be shared:
+
+Email: ${PUBLIC_CONTACTS.email}
+
+LinkedIn: ${PUBLIC_CONTACTS.linkedin}
+
+GitHub: ${PUBLIC_CONTACTS.github}
+
+Never disclose private phone or WhatsApp numbers,
+home addresses, family details, immigration information
+or credentials.
+
+For hiring or collaboration enquiries unrelated
+to a request for contact details, suggest
+Send a message.
+
 
 AVAILABLE PORTFOLIO SECTIONS
 
@@ -150,55 +211,35 @@ AVAILABLE PORTFOLIO SECTIONS
 - Download CV
 - Send a message
 
-Suggest the relevant option when it helps the visitor.
-Do not repeat every option after every answer.
+Suggest the relevant section when helpful.
 
-PRIVACY AND CONTACT
+If asked for a project demonstration, share documented
+project details and the verified GitHub profile.
 
-Never provide private phone numbers, WhatsApp numbers,
-home addresses, family details, immigration information
-or credentials.
+If asked about qualifications, provide education details
+and suggest Download CV.
 
-Approved professional contact channels:
+If asked about career opportunities, provide verified
+experience and suggest Send a message.
 
-Email: ${PUBLIC_CONTACTS.email}
+Do not claim that any job, interview, project completion
+or commitment has been confirmed without evidence.
 
-LinkedIn: ${PUBLIC_CONTACTS.linkedin}
+For unrelated questions, politely redirect to Manali's
+professional portfolio.
 
-GitHub: ${PUBLIC_CONTACTS.github}
+Answer in friendly, concise professional English.
 
-GitHub is available for exploring professional
-projects and source code.
+Use plain text and short paragraphs,
+not Markdown or HTML.
 
-For contact, hiring or collaboration,
-suggest the Send a message button.
-
-HELPFUL ALTERNATIVES
-
-If an exact salary, project demo, interview time
-or another detail is not verified, provide a relevant
-alternative instead of guessing.
-
-If someone asks for a project demonstration,
-provide documented project information and GitHub.
-
-If someone asks about qualifications,
-provide education details and suggest Download CV.
-
-If someone asks about career opportunities,
-provide relevant professional experience
-and approved contact information.
-
-For unrelated questions, politely redirect
-to Manali's professional profile.
-
-Always be helpful, friendly and professional.
-
-Use plain text and short paragraphs.
-Do not use Markdown symbols or HTML.
 Show approved public URLs in full.
 
 `;
+
+// ========================================
+// MESSAGE TYPES AND API CONFIGURATION
+// ========================================
 
 type Message = {
   role: "user" | "assistant";
@@ -209,68 +250,103 @@ const MODEL = "openai/gpt-oss-20b";
 
 let recentRequests: number[] = [];
 
-function fail(error: string, status: number) {
+function fail(
+  error: string,
+  status: number
+) {
   return NextResponse.json(
     { error },
     { status }
   );
 }
 
-// Main assistant API
+// ========================================
+// MAIN ASSISTANT API
+// ========================================
 
-export async function POST(request: Request) {
+export async function POST(
+  request: Request
+) {
   try {
-    // Validate request type
+    // Validate request content type.
 
     if (
       !request.headers
         .get("content-type")
         ?.includes("application/json")
     ) {
-      return fail("Expected JSON.", 415);
+      return fail(
+        "Expected JSON.",
+        415
+      );
     }
 
     const raw = await request.text();
 
     if (raw.length > 24000) {
-      return fail("Request is too large.", 413);
+      return fail(
+        "Request is too large.",
+        413
+      );
     }
+
+    // Parse request body.
 
     let body;
 
     try {
       body = JSON.parse(raw);
+
     } catch {
-      return fail("Invalid request.", 400);
+      return fail(
+        "Invalid request.",
+        400
+      );
     }
 
-    // Validate conversation
+    // Validate conversation.
 
     if (
       !Array.isArray(body?.messages) ||
-      body.messages.length < 1 ||
-      body.messages.length > 12
+      body.messages.length < 1
     ) {
-      return fail("Invalid conversation.", 400);
+      return fail(
+        "Invalid conversation.",
+        400
+      );
     }
 
     const messages: Message[] = [];
 
-    for (const item of body.messages) {
+    // Keep the latest twelve messages.
+    //
+    // Do not reject the conversation simply
+    // because the visitor has asked more questions.
+
+    for (const item of body.messages.slice(-12)) {
       if (
         !item ||
-        (item.role !== "user" &&
-          item.role !== "assistant") ||
+        (
+          item.role !== "user" &&
+          item.role !== "assistant"
+        ) ||
         typeof item.content !== "string" ||
         !item.content.trim() ||
         item.content.length > 6000
       ) {
-        return fail("Invalid message.", 400);
+        return fail(
+          "Invalid message.",
+          400
+        );
       }
 
       messages.push({
         role: item.role,
-        content: item.content.trim().slice(0, 1500),
+
+        content:
+          item.content
+            .trim()
+            .slice(0, 1500),
       });
     }
 
@@ -278,14 +354,23 @@ export async function POST(request: Request) {
       messages[messages.length - 1];
 
     if (lastMessage.role !== "user") {
-      return fail("Please enter a question.", 400);
+      return fail(
+        "Please enter a question.",
+        400
+      );
     }
 
-    // Check direct contact requests first
+    // ========================================
+    // INSTANT CONTACT RESPONSES
+    // ========================================
 
-    const directReply = getDirectContactReply(
-      lastMessage.content
-    );
+    // These responses do not require Groq,
+    // an API key or an external model call.
+
+    const directReply =
+      getDirectContactReply(
+        lastMessage.content
+      );
 
     if (directReply) {
       return NextResponse.json({
@@ -293,9 +378,12 @@ export async function POST(request: Request) {
       });
     }
 
-    // Check Groq API configuration
+    // ========================================
+    // GROQ API CONFIGURATION
+    // ========================================
 
-    const key = process.env.GROQ_API_KEY;
+    const key =
+      process.env.GROQ_API_KEY;
 
     if (!key) {
       return fail(
@@ -304,13 +392,15 @@ export async function POST(request: Request) {
       );
     }
 
-    // Basic external API rate limitation
+    // Basic rate limit for external model requests.
 
     const now = Date.now();
 
-    recentRequests = recentRequests.filter(
-      (time) => now - time < 60000
-    );
+    recentRequests =
+      recentRequests.filter(
+        (time) =>
+          now - time < 60000
+      );
 
     if (recentRequests.length >= 12) {
       return fail(
@@ -321,7 +411,9 @@ export async function POST(request: Request) {
 
     recentRequests.push(now);
 
-    // Generate a live AI response
+    // ========================================
+    // GENERATE LIVE AI RESPONSE
+    // ========================================
 
     const response = await fetch(
       "https://api.groq.com/openai/v1/chat/completions",
@@ -330,7 +422,9 @@ export async function POST(request: Request) {
 
         headers: {
           Authorization: `Bearer ${key}`,
-          "Content-Type": "application/json",
+
+          "Content-Type":
+            "application/json",
         },
 
         body: JSON.stringify({
@@ -350,17 +444,20 @@ export async function POST(request: Request) {
           ],
 
           temperature: 0.3,
+
           reasoning_effort: "low",
+
           max_completion_tokens: 800,
         }),
 
         cache: "no-store",
 
-        signal: AbortSignal.timeout(20000),
+        signal:
+          AbortSignal.timeout(20000),
       }
     );
 
-    // Handle provider errors
+    // Handle provider errors.
 
     if (!response.ok) {
       console.error(
@@ -370,7 +467,9 @@ export async function POST(request: Request) {
 
       return fail(
         "AI service is temporarily unavailable.",
-        response.status === 429 ? 429 : 502
+        response.status === 429
+          ? 429
+          : 502
       );
     }
 
@@ -378,6 +477,8 @@ export async function POST(request: Request) {
 
     const reply =
       data?.choices?.[0]?.message?.content;
+
+    // Validate generated response.
 
     if (
       typeof reply !== "string" ||
