@@ -970,7 +970,13 @@ export default function Hero() {
 
                     playsInline
 
-                    preload="auto"
+                    preload={
+                      clip.id === "intro"
+                      ? "auto"
+                      : clip.id === "idle"
+                      ? "metadata"
+                      : "none"
+                    }
 
                     aria-hidden="true"
 

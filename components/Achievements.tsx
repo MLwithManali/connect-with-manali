@@ -24,7 +24,9 @@ import {
 
 import { ACHIEVEMENTS } from "@/lib/research";
 
+// ========================================
 // ACHIEVEMENT ICONS
+// ========================================
 
 const achievementIcons = {
   briefcase: Briefcase,
@@ -37,7 +39,9 @@ const achievementIcons = {
   award: Award,
 };
 
-// ANIMATED COUNTER
+// ========================================
+// ACCESSIBLE ANIMATED COUNTER
+// ========================================
 
 function AnimatedCounter({
   value,
@@ -71,8 +75,7 @@ function AnimatedCounter({
         1
       );
 
-      const eased =
-        1 - Math.pow(1 - progress, 3);
+      const eased = 1 - Math.pow(1 - progress, 3);
 
       setCount(Math.round(eased * value));
 
@@ -85,24 +88,33 @@ function AnimatedCounter({
     animationFrame =
       requestAnimationFrame(updateCounter);
 
-    return () =>
+    return () => {
       cancelAnimationFrame(animationFrame);
+    };
   }, [isInView, value, reduceMotion]);
 
   return (
-    <span
-      ref={ref}
-      aria-label={`${value}${suffix}`}
-    >
+    <span ref={ref}>
+      {/* Visual counter animation */}
+
       <span aria-hidden="true">
         {reduceMotion ? value : count}
+        {suffix}
+      </span>
+
+      {/* Stable value for screen readers */}
+
+      <span className="sr-only">
+        {value}
         {suffix}
       </span>
     </span>
   );
 }
 
+// ========================================
 // MAIN ACHIEVEMENTS COMPONENT
+// ========================================
 
 export default function Achievements() {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -110,6 +122,10 @@ export default function Achievements() {
   const reduceMotion = useReducedMotion();
 
   const [progress, setProgress] = useState(0);
+
+  // ========================================
+  // HORIZONTAL SCROLLING
+  // ========================================
 
   const scrollCards = (
     direction: "left" | "right"
@@ -128,9 +144,14 @@ export default function Achievements() {
         direction === "left"
           ? -distance
           : distance,
-      behavior: reduceMotion ? "instant" : "smooth",
+
+      behavior: reduceMotion ? "auto" : "smooth",
     });
   };
+
+  // ========================================
+  // SCROLL PROGRESS
+  // ========================================
 
   const updateProgress = () => {
     const container = scrollRef.current;
@@ -141,22 +162,27 @@ export default function Achievements() {
       container.scrollWidth -
       container.clientWidth;
 
-    setProgress(
+    const percentage =
       maximum > 0
         ? (container.scrollLeft / maximum) * 100
-        : 0
+        : 0;
+
+    setProgress(
+      Math.max(0, Math.min(100, percentage))
     );
   };
 
   return (
     <section
       id="achievements"
+      aria-labelledby="achievements-heading"
       className="overflow-hidden scroll-mt-0 pt-0 pb-20 lg:pb-28"
     >
-      {/* SECTION HEADING */}
+      {/* ========================================
+          SECTION HEADING
+      ======================================== */}
 
       <div className="section-container">
-
         <motion.div
           initial={
             reduceMotion
@@ -172,18 +198,21 @@ export default function Achievements() {
             duration: reduceMotion ? 0 : 0.6,
           }}
         >
-
           <div className="flex items-center gap-3">
-
-            <span className="h-px w-10 shrink-0 bg-olive" />
+            <span
+              aria-hidden="true"
+              className="h-px w-10 shrink-0 bg-olive"
+            />
 
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-olive">
               07 — Milestones &amp; Achievements
             </p>
-
           </div>
 
-          <h2 className="mt-6 text-4xl font-bold leading-tight sm:text-5xl md:text-7xl">
+          <h2
+            id="achievements-heading"
+            className="mt-6 text-4xl font-bold leading-tight sm:text-5xl md:text-7xl"
+          >
             Numbers that
             <br />
             tell my story
@@ -195,7 +224,6 @@ export default function Achievements() {
           </p>
 
           <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-
             <p className="max-w-2xl text-sm leading-relaxed text-forest/70 md:text-base">
               A collection of meaningful achievements
               across software development, academic
@@ -203,41 +231,48 @@ export default function Achievements() {
               continuous professional growth.
             </p>
 
-            {/* NAVIGATION BUTTONS */}
+            {/* ========================================
+                NAVIGATION BUTTONS
+            ======================================== */}
 
             <div className="flex shrink-0 gap-3">
-
               <button
                 type="button"
                 onClick={() => scrollCards("left")}
                 aria-label="Previous achievements"
+                aria-controls="achievement-cards"
                 className="flex h-12 w-12 items-center justify-center rounded-full border border-forest/20 transition-colors hover:bg-sage"
               >
-                <ArrowLeft size={21} />
+                <ArrowLeft
+                  size={21}
+                  aria-hidden="true"
+                />
               </button>
 
               <button
                 type="button"
                 onClick={() => scrollCards("right")}
                 aria-label="Next achievements"
+                aria-controls="achievement-cards"
                 className="flex h-12 w-12 items-center justify-center rounded-full bg-forest text-white transition-colors hover:bg-olive"
               >
-                <ArrowRight size={21} />
+                <ArrowRight
+                  size={21}
+                  aria-hidden="true"
+                />
               </button>
-
             </div>
-
           </div>
-
         </motion.div>
-
       </div>
 
-      {/* HORIZONTAL ACHIEVEMENT CARDS */}
+      {/* ========================================
+          HORIZONTAL ACHIEVEMENT CARDS
+      ======================================== */}
 
       <div className="section-container mt-12">
-
         <div
+          id="achievement-cards"
           ref={scrollRef}
           onScroll={updateProgress}
           tabIndex={0}
@@ -245,7 +280,6 @@ export default function Achievements() {
           aria-label="Scrollable professional achievements"
           className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-
           {ACHIEVEMENTS.map(
             (achievement, index) => {
               const Icon =
@@ -293,11 +327,9 @@ export default function Achievements() {
                     }
                   `}
                 >
-
                   {/* CARD ICON */}
 
                   <div className="flex items-center justify-between">
-
                     <div
                       className={`
                         flex h-14 w-14
@@ -313,16 +345,29 @@ export default function Achievements() {
                       <Icon
                         size={28}
                         strokeWidth={1.5}
+                        aria-hidden="true"
                       />
                     </div>
 
-                    <span className="text-sm opacity-40">
-                      {String(index + 1).padStart(2, "0")}
+                    <span
+                      aria-hidden="true"
+                      className={`
+                        text-sm
+                        ${
+                          isDark
+                            ? "text-white/90"
+                            : "text-forest/90"
+                        }
+                      `}
+                    >
+                      {String(index + 1).padStart(
+                        2,
+                        "0"
+                      )}
                     </span>
-
                   </div>
 
-                  {/* ANIMATED ACHIEVEMENT NUMBER */}
+                  {/* ACCESSIBLE ANIMATED NUMBER */}
 
                   <p
                     className={`
@@ -345,21 +390,29 @@ export default function Achievements() {
 
                   {/* ACHIEVEMENT DESCRIPTION */}
 
-                  <p className="mt-4 text-sm leading-relaxed opacity-75">
+                  <p
+                    className={`
+                      mt-4 text-sm leading-relaxed
+                      ${
+                        isDark
+                          ? "text-white/90"
+                          : "text-forest/90"
+                      }
+                    `}
+                  >
                     {achievement.description}
                   </p>
-
                 </motion.article>
               );
             }
           )}
-
         </div>
 
-        {/* SCROLL PROGRESS */}
+        {/* ========================================
+            ACCESSIBLE SCROLL PROGRESS
+        ======================================== */}
 
         <div className="mt-3 flex items-center gap-5">
-
           <div
             role="progressbar"
             aria-label="Achievement scroll progress"
@@ -368,26 +421,23 @@ export default function Achievements() {
             aria-valuenow={Math.round(progress)}
             className="h-1.5 flex-1 overflow-hidden rounded-full bg-sage"
           >
-
             <div
+              aria-hidden="true"
               className="h-full rounded-full bg-olive transition-[width] duration-200"
               style={{
-                width: `${Math.max(
-                  0,
-                  Math.min(100, progress)
-                )}%`,
+                width: `${progress}%`,
               }}
             />
-
           </div>
 
           <span className="text-xs text-olive">
             Scroll to explore
           </span>
-
         </div>
 
-        {/* CLOSING MESSAGE */}
+        {/* ========================================
+            CLOSING MESSAGE
+        ======================================== */}
 
         <motion.div
           initial={
@@ -400,16 +450,17 @@ export default function Achievements() {
             y: 0,
           }}
           viewport={{ once: true }}
+          transition={{
+            duration: reduceMotion ? 0 : 0.4,
+          }}
           className="mt-12 flex flex-col items-center gap-5 rounded-[2rem] border border-forest/10 bg-white p-8 text-center md:p-12"
         >
-
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sage">
-
             <Sparkles
               size={28}
               strokeWidth={1.5}
+              aria-hidden="true"
             />
-
           </div>
 
           <h3 className="font-heading text-3xl font-bold leading-tight md:text-4xl">
@@ -426,11 +477,8 @@ export default function Achievements() {
             problems and create a positive impact
             through technology.
           </p>
-
         </motion.div>
-
       </div>
-
     </section>
   );
 }
