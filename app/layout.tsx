@@ -28,6 +28,16 @@ const SITE_DESCRIPTION =
   "Explore the professional portfolio of Manali Gandhi, also known as Manali Modi, a Dubai-based AI Engineer and Full Stack Developer with an MSc in Artificial Intelligence from Heriot-Watt University. Discover her experience, technical skills, projects, research and interactive AI assistant.";
 
 // ========================================
+// PROFESSIONAL SOCIAL SHARING IMAGE
+// ========================================
+
+const SITE_IMAGE =
+  `${SITE_URL}/images/og-image.jpg`;
+
+const SITE_IMAGE_ALT =
+  "Manali Gandhi — Full Stack Developer and AI Engineer based in Dubai, United Arab Emirates.";
+
+// ========================================
 // GLOBAL TYPOGRAPHY
 // ========================================
 
@@ -90,7 +100,7 @@ export const metadata: Metadata = {
   },
 
   // ========================================
-  // SOCIAL MEDIA SHARING
+  // OPEN GRAPH — LINKEDIN, WHATSAPP, FACEBOOK
   // ========================================
 
   openGraph: {
@@ -105,6 +115,20 @@ export const metadata: Metadata = {
     type: "website",
 
     locale: "en_US",
+
+    images: [
+      {
+        url: SITE_IMAGE,
+
+        width: 1200,
+
+        height: 630,
+
+        alt: SITE_IMAGE_ALT,
+
+        type: "image/jpeg",
+      },
+    ],
   },
 
   // ========================================
@@ -112,11 +136,18 @@ export const metadata: Metadata = {
   // ========================================
 
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
 
     title: SITE_TITLE,
 
     description: SITE_DESCRIPTION,
+
+    images: [
+      {
+        url: SITE_IMAGE,
+        alt: SITE_IMAGE_ALT,
+      },
+    ],
   },
 
   // ========================================
