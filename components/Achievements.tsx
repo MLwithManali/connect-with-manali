@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -59,6 +58,7 @@ function AnimatedCounter({
   });
 
   const reduceMotion = useReducedMotion();
+
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -119,7 +119,9 @@ export default function Achievements() {
 
   const [progress, setProgress] = useState(0);
 
-  // Horizontal scrolling
+  // ========================================
+  // HORIZONTAL SCROLLING
+  // ========================================
 
   const scrollCards = (
     direction: "left" | "right"
@@ -143,7 +145,9 @@ export default function Achievements() {
     });
   };
 
-  // Scroll progress
+  // ========================================
+  // SCROLL PROGRESS
+  // ========================================
 
   const updateProgress = () => {
     const container = scrollRef.current;
@@ -164,15 +168,47 @@ export default function Achievements() {
     );
   };
 
+  // ========================================
+  // RESPONSIVE RESIZE HANDLING
+  // ========================================
+
+  useEffect(() => {
+    const container = scrollRef.current;
+
+    if (!container) return;
+
+    const observer = new ResizeObserver(() => {
+      updateProgress();
+    });
+
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
   return (
     <section
       id="achievements"
       aria-labelledby="achievements-heading"
-      className="overflow-hidden scroll-mt-0 pt-0 pb-20 lg:pb-28"
+      className="
+        relative
+        w-full
+        max-w-full
+        min-w-0
+        overflow-hidden
+        scroll-mt-0
+        pt-0
+        pb-20
+        lg:pb-28
+      "
     >
-      {/* SECTION HEADING */}
+      {/* ========================================
+          SECTION HEADING
+      ======================================== */}
 
-      <div className="section-container">
+      <div className="section-container min-w-0">
         <motion.div
           initial={
             reduceMotion
@@ -187,8 +223,9 @@ export default function Achievements() {
           transition={{
             duration: reduceMotion ? 0 : 0.6,
           }}
+          className="w-full max-w-full min-w-0"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <span
               aria-hidden="true"
               className="h-px w-10 shrink-0 bg-olive"
@@ -213,8 +250,8 @@ export default function Achievements() {
             Every milestone represents a journey.
           </p>
 
-          <div className="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <p className="max-w-2xl text-sm leading-relaxed text-forest/70 md:text-base">
+          <div className="mt-5 flex min-w-0 flex-col justify-between gap-6 md:flex-row md:items-end">
+            <p className="min-w-0 max-w-2xl text-sm leading-relaxed text-forest/70 md:text-base">
               A collection of meaningful achievements
               across software development, academic
               teaching, technical mentorship and
@@ -254,9 +291,14 @@ export default function Achievements() {
         </motion.div>
       </div>
 
-      {/* HORIZONTAL ACHIEVEMENT CARDS */}
+      {/* ========================================
+          HORIZONTAL ACHIEVEMENT CARDS
+      ======================================== */}
 
-      <div className="section-container mt-12">
+      <div className="section-container mt-12 min-w-0">
+
+        {/* RESPONSIVE SCROLL CONTAINER */}
+
         <div
           id="achievement-cards"
           ref={scrollRef}
@@ -264,7 +306,23 @@ export default function Achievements() {
           tabIndex={0}
           role="region"
           aria-label="Scrollable professional achievements"
-          className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-6 scrollbar-none [&::-webkit-scrollbar]:hidden"
+          className="
+            relative
+            flex
+            w-full
+            max-w-full
+            min-w-0
+            snap-x
+            snap-mandatory
+            gap-5
+            overflow-x-auto
+            overflow-y-hidden
+            overscroll-x-contain
+            pb-6
+            scrollbar-none
+            [contain:inline-size]
+            [&::-webkit-scrollbar]:hidden
+          "
         >
           {ACHIEVEMENTS.map(
             (achievement, index) => {
@@ -299,12 +357,21 @@ export default function Achievements() {
                       : (index % 4) * 0.06,
                   }}
                   className={`
-                    flex min-h-77.5
-                    w-[85%] max-w-87.5 shrink-0
-                    snap-start flex-col
-                    rounded-4xl border
-                    border-forest/10 p-7
-                    sm:w-[320px] md:p-9
+                    relative
+                    flex
+                    min-h-77.5
+                    min-w-0
+                    w-[85%]
+                    max-w-87.5
+                    shrink-0
+                    snap-start
+                    flex-col
+                    rounded-4xl
+                    border
+                    border-forest/10
+                    p-7
+                    sm:w-[320px]
+                    md:p-9
                     ${achievement.color}
                     ${
                       isDark
@@ -315,11 +382,15 @@ export default function Achievements() {
                 >
                   {/* CARD ICON */}
 
-                  <div className="flex items-center justify-between">
+                  <div className="flex min-w-0 items-center justify-between">
                     <div
                       className={`
-                        flex h-14 w-14
-                        items-center justify-center
+                        flex
+                        h-14
+                        w-14
+                        shrink-0
+                        items-center
+                        justify-center
                         rounded-2xl
                         ${
                           isDark
@@ -357,8 +428,11 @@ export default function Achievements() {
 
                   <p
                     className={`
-                      mt-8 font-heading
-                      text-6xl font-bold md:text-7xl
+                      mt-8
+                      font-heading
+                      text-6xl
+                      font-bold
+                      md:text-7xl
                       ${isDark ? "text-peach" : ""}
                     `}
                   >
@@ -370,7 +444,7 @@ export default function Achievements() {
 
                   {/* ACHIEVEMENT TITLE */}
 
-                  <h3 className="mt-4 font-heading text-xl font-bold leading-tight">
+                  <h3 className="mt-4 min-w-0 wrap-break-word font-heading text-xl font-bold leading-tight">
                     {achievement.label}
                   </h3>
 
@@ -378,7 +452,11 @@ export default function Achievements() {
 
                   <p
                     className={`
-                      mt-4 text-sm leading-relaxed
+                      mt-4
+                      min-w-0
+                      wrap-break-word
+                      text-sm
+                      leading-relaxed
                       ${
                         isDark
                           ? "text-white/90"
@@ -394,16 +472,18 @@ export default function Achievements() {
           )}
         </div>
 
-        {/* ACCESSIBLE SCROLL PROGRESS */}
+        {/* ========================================
+            ACCESSIBLE SCROLL PROGRESS
+        ======================================== */}
 
-        <div className="mt-3 flex items-center gap-5">
+        <div className="mt-3 flex w-full min-w-0 items-center gap-5">
           <div
             role="progressbar"
             aria-label="Achievement scroll progress"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress)}
-            className="h-1.5 flex-1 overflow-hidden rounded-full bg-sage"
+            className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-sage"
           >
             <div
               aria-hidden="true"
@@ -414,12 +494,14 @@ export default function Achievements() {
             />
           </div>
 
-          <span className="text-xs text-olive">
+          <span className="shrink-0 text-xs text-olive">
             Scroll to explore
           </span>
         </div>
 
-        {/* CLOSING MESSAGE */}
+        {/* ========================================
+            CLOSING MESSAGE
+        ======================================== */}
 
         <motion.div
           initial={
@@ -435,9 +517,25 @@ export default function Achievements() {
           transition={{
             duration: reduceMotion ? 0 : 0.4,
           }}
-          className="mt-12 flex flex-col items-center gap-5 rounded-4xl border border-forest/10 bg-white p-8 text-center md:p-12"
+          className="
+            mt-12
+            flex
+            w-full
+            max-w-full
+            min-w-0
+            flex-col
+            items-center
+            gap-5
+            rounded-4xl
+            border
+            border-forest/10
+            bg-white
+            p-8
+            text-center
+            md:p-12
+          "
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-sage">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sage">
             <Sparkles
               size={28}
               strokeWidth={1.5}

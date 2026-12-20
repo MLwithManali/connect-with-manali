@@ -86,11 +86,13 @@ const profileSchema = {
 
         name: "Heriot-Watt University",
       },
+
       {
         "@type": "CollegeOrUniversity",
 
         name: "Sarvajanik University",
       },
+
       {
         "@type": "CollegeOrUniversity",
 
@@ -123,7 +125,7 @@ const profileSchema = {
     ],
 
     // ========================================
-    // VERIFIED PERSONAL PROFILE LINKS
+    // OFFICIAL PERSONAL PROFILE LINKS
     // ========================================
 
     sameAs: [
@@ -161,7 +163,6 @@ const profileSchema = {
 export default function Home() {
   return (
     <>
-
       {/* GOOGLE PERSONAL BRAND STRUCTURED DATA */}
 
       <script
@@ -177,10 +178,19 @@ export default function Home() {
 
       <Navbar />
 
-      {/* MAIN PORTFOLIO SECTIONS */}
+      {/* ========================================
+          RESPONSIVE MAIN PORTFOLIO WRAPPER
+      ======================================== */}
 
-      <main>
-
+      <main
+        id="main-content"
+        className="
+          relative
+          w-full
+          max-w-full
+          min-w-0
+        "
+      >
         <Hero />
 
         <About />
@@ -198,13 +208,11 @@ export default function Home() {
         <Achievements />
 
         <Contact />
-
       </main>
 
       {/* WEBSITE FOOTER */}
 
       <Footer />
-
     </>
   );
 }

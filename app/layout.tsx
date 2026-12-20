@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
 import {
@@ -65,6 +65,15 @@ const jetbrains = JetBrains_Mono({
   variable: "--font-jetbrains",
   display: "swap",
 });
+
+// ========================================
+// RESPONSIVE VIEWPORT
+// ========================================
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+};
 
 // ========================================
 // WEBSITE METADATA AND SEARCH ENGINE SEO
@@ -199,11 +208,9 @@ export default function RootLayout({
         {children}
 
         {/* Vercel Web Analytics */}
-
         <Analytics />
 
         {/* Vercel Website Performance Monitoring */}
-
         <SpeedInsights />
       </body>
     </html>
