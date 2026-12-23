@@ -20,7 +20,13 @@ const securityHeaders = [
   },
   {
     key: "Permissions-Policy",
-    value: "camera=(), geolocation=()",
+    value: [
+      "camera=()",
+      "microphone=()",
+      "geolocation=()",
+      "payment=()",
+      "usb=()",
+    ].join(", "),
   },
   {
     key: "Content-Security-Policy",
@@ -29,6 +35,7 @@ const securityHeaders = [
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
+      "upgrade-insecure-requests",
     ].join("; "),
   },
 ];
